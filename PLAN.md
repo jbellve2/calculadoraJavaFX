@@ -13,6 +13,7 @@
 - Every controller class is organised in three IntelliJ folding-tag sections, in this order: `//<editor-fold desc="FXML COMPONENTS">`, `desc="GLOBAL VARIABLES"`, `desc="METHODS"`, each closed with `//</editor-fold>`. Nothing lives outside them.
 - Pure business logic lives in plain Java classes (a `domain` package) free of `javafx.*` imports, unit-tested in `src/test/java/` with JUnit 5 without a display.
 - The project builds and tests with the Gradle wrapper: `gradlew test` is the gate for every task; `gradlew run` starts the app.
+- The project compiles and runs on the **classpath**, never the module path: no `module-info.java` is created and JavaFX comes from the `org.openjfx.javafxplugin` plugin as dependencies.
 
 ## Project
 

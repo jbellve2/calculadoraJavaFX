@@ -26,6 +26,7 @@ These rules apply to every JavaFX project created with this environment:
    - `//<editor-fold desc="METHODS">` — every other method: `@FXML` event handlers first, then public helpers, then private helpers.
    No fields or methods outside these three sections. Other classes with clearly separated parts (for example a persistence class with parsing, validation and file access) may use the same `//<editor-fold desc="…">` / `//</editor-fold>` wrapping with section names that fit their role.
 4. **Domain logic stays out of controllers.** Pure business logic (calculations, validation, persistence) lives in plain Java classes in their own package, free of JavaFX imports, so it can be unit-tested without a display.
+5. **Classpath, not module path.** No project creates a `module-info.java`: sources compile and run on the classpath (unnamed module) and JavaFX comes from the `org.openjfx.javafxplugin` plugin as dependencies. This keeps non-modular third-party libraries usable and avoids `--add-opens`/`--add-exports` clutter in code and tests.
 
 ## Agents
 
