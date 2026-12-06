@@ -1,0 +1,12 @@
+/*
+ * Base stylesheet (T01). T05 replaces these rules with the retro-metal finish:
+ * blue metallic case, sunken green-grey LCD and key relief.
+ */
+
+.root {
+    -fx-background-color: #2f4f7a;
+}
+
+.label {
+    -fx-text-fill: #1c2430;
+}
