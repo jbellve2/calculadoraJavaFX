@@ -1,47 +1,93 @@
-# Entorn per a projectes JavaFX
+# Entorn plantilla per a projectes JavaFX
 
-Aquest repositori conté un **entorn genèric de treball** per crear aplicacions d'escriptori
-amb **JavaFX**, obertes amb **IntelliJ IDEA**. No contenc (encara) cap aplicació: conté les
-regles, els agents i la documentació de treball que es fan servir per construir-hi projectes
-JavaFX amb el mateix mètode basat en tasques.
+Aquest repositori **no és una aplicació**: és una **plantilla d'entorn de treball** per crear
+aplicacions d'escriptori amb **JavaFX** (Gradle + JavaFX 21, obertes amb IntelliJ IDEA) amb
+OpenCode com a agent de programació. Conté les regles, els agents, les *skills* i la documentació
+de treball que es fan servir per construir qualsevol projecte JavaFX amb el mateix mètode basat
+en tasques.
 
-## Com treballar-hi
+Quan s'acaba un projecte, el repositori es buida (o se'n crea un de nou a partir d'aquesta
+plantilla) i es torna a començar amb el projecte següent, amb les mateixes regles.
 
-1. Escriu el pla del projecte a `PLAN.md` (objectiu, estructura, model de dades, funcions i
-   la llista de tasques a la secció `## Tasks`).
-2. Crea un fitxer per tasca a `tasks/` amb els seus criteris d'acceptació.
-3. Executa `/next-task` (o demana que es continuï el desenvolupament per tasques) perquè
-   l'agent **orchestrator** delegui la implementació al **programmer** i la validació al
-   **reviewer**, i marcat la tasca com a feta només quan `gradlew test` és verd.
+## Què conté
 
-La configuració dels agents, skills i comandes és a `.agents/` (hi podeu accedir també per
-la unió `.opencode/`).
+| Camí | Què hi ha |
+| --- | --- |
+| `AGENTS.md` | L'entorn de treball: flux de tasques, normes JavaFX fixes, agents i skills. |
+| `PLAN.md` | **Plantilla** del pla de cada projecte (objectiu, estructura, model de dades, `## Tasks`). |
+| `tasks/` | Un fitxer Markdown per tasca, amb els seus criteris d'acceptació. |
+| `.agents/agents/` | `orchestrator` (primari), `programmer` i `reviewer` (subagents). |
+| `.agents/commands/next-task.md` | La comanda `/next-task`, que executa una tasca. |
+| `.agents/skills/` | `project-design` (disseny de pantalles) i `code-review` (llista de revisió). |
+| `opencode.json` | Configuració d'OpenCode del projecte. |
+
+> `.opencode/` és només una **unió de Windows** a `.agents/` (a la feina, sempre s'escriu a
+> `.agents/`). OpenCode descobreix els agents i les skills tant a `.opencode/` com a `.agents/`,
+> així que la unió és opcional.
+
+## Com utilitzar la plantilla en un projecte nou
+
+1. **Cloneu aquesta plantilla allà on vulgueu** (o bé useu *Use this template* a GitHub):
+
+   ```powershell
+   git clone https://github.com/jbellve2/ProjectesJavaFX.git "C:\projectes\ElMeuProjecte"
+   cd "C:\projectes\ElMeuProjecte"
+   ```
+
+2. **Obriu la carpeta amb IntelliJ IDEA** (Community serveix) i, si cal, creeu-hi la unió
+   `.opencode` → `.agents` (només Windows):
+
+   ```powershell
+   mklink /J .opencode .agents
+   ```
+
+3. **Reescriviu `PLAN.md`** amb el pla concret del projecte: objectiu, estructura de carpetes,
+   model de dades, llistat de funcions i, a la secció `## Tasks`, una línia per tasca amb el
+   seu estat (`backlog`, `ready`, `in progress`, `in review`, `done`).
+
+4. **Creeu un fitxer per tasca a `tasks/`** (`T01-…md`, `T02-…md`…) amb què s'ha de construir
+   i els seus criteris d'acceptació.
+
+5. **Munteu l'esquelet Gradle** del projecte: `build.gradle` (Java 21, plugin
+   `org.openjfx.javafxplugin`, `application`, JUnit 5), `settings.gradle` i el *wrapper* de
+   Gradle. La plantilla **no** inclou el *wrapper*: genereu-lo amb
+   `gradle wrapper --gradle-version 8.14` (o deixeu que IntelliJ el genere) i **commiteu-lo**,
+   perquè `gradlew test` és la porta de validació de cada tasca.
+
+6. **Executeu `/next-task`** a OpenCode, tantes vegades com tasques hi hagi. Cada execució
+   agafa **una sola tasca** `[ready]`, la delega al `programmer`, la fa validar al `reviewer`
+   (que executa `gradlew test`) i, si tot passa, la marca `[done]` i fa un commit `TXX: <títol>`.
+
+## Com funciona el mètode
+
+- El pla (`PLAN.md`) és l'única font de veritat sobre l'ordre i l'estat de les tasques.
+- L'**orchestrator** mai escriu codi: només tria la tasca, la delega i actualitza `PLAN.md`.
+- El **programmer** implementa la tasca amb canvis petits i no toca mai `PLAN.md` ni `tasks/`.
+- El **reviewer** només llegeix: comprova cada criteri d'acceptació, executa `gradlew test` i
+  acaba amb un veredicte `PASS` o `FAIL`.
+- Una tasca només es dona per feta quan **tots** els criteris d'acceptació es compleixen i
+  **tots** els tests passen.
 
 ## Normes fixes dels projectes JavaFX
 
-Aquestes normes són a `AGENTS.md` i les segueixen els agents; són la raó de ser de l'entorn:
+Són a `AGENTS.md` (secció *JavaFX project rules (fixed)*) i els agents les apliquen:
 
-1. **Compatibilitat amb SceneBuilder.** Tots els fitxers `.fxml` s'han de poder obrir i
-   editar amb SceneBuilder: un fitxer FXML per pantalla, arrel amb `fx:controller`, i un
-   `fx:id` amb el seu camp `@FXML` per a cada control lligat al codi.
-2. **Seccions dels controladors.** Cada classe controladora es divideix sempre en tres
-   seccions comentades, en aquest ordre:
-   - `// ===== FXML COMPONENTS =====` — tots els components FXML (`@FXML` amb `fx:id`);
-   - `// ===== GLOBAL VARIABLES =====` — totes les variables globals estàtiques del projecte;
-   - `// ===== METHODS =====` — la resta de mètodes (gestors `@FXML`, auxiliars públics i privats).
-3. **Lògica de domini fora dels controladors.** Els càlculs, validacions i accés a dades viuen
-   en classes Java plans, sense imports de `javafx.*`, i es proven amb JUnit 5 a `src/test/java/`.
+1. **Compatibilitat amb SceneBuilder.** Un fitxer FXML per pantalla, arrel amb `fx:controller`,
+   i un `fx:id` amb el seu camp `@FXML` per a cada control lligat al codi.
+2. **Prefixos dels `fx:id`.** Prefix del tipus de component + nom en PascalCase: `TFNom`,
+   `TFCognom`, `LBMostraDades`. El camp `@FXML` manté el mateix nom.
+3. **Tres seccions per controlador.** `// ===== FXML COMPONENTS =====`,
+   `// ===== GLOBAL VARIABLES =====` i `// ===== METHODS =====`, sense res fora d'elles.
+4. **Lògica de domini fora dels controladors.** Càlculs, validacions i accés a dades en classes
+   Java plans, sense imports de `javafx.*`, provats amb JUnit 5 a `src/test/java/`.
 
 ## Estructura d'un projecte
-
-Cada projecte que es construeixi aquí és un projecte **Gradle + JavaFX** a l'arrel del
-repositori, llest per obrir amb IntelliJ IDEA:
 
 ```
 /                      ← arrel del repositori (un projecte Gradle)
 ├── build.gradle       ← Java 21, plugin org.openjfx.javafxplugin, JUnit 5
 ├── settings.gradle
-├── gradle/wrapper/…   ← Gradle wrapper commutat (gradlew / gradlew.bat)
+├── gradle/wrapper/…   ← Gradle wrapper (es genera per projecte, es commuta)
 ├── src/main/java/     ← classe Main, un controlador per FXML, paquet de domini
 ├── src/main/resources/fxml/     ← pantalles FXML, compatibles amb SceneBuilder
 ├── src/main/resources/styles/   ← fulls d'estil CSS
@@ -52,11 +98,10 @@ repositori, llest per obrir amb IntelliJ IDEA:
 
 ## Validació
 
-- `gradlew test` és la porta d'entrada de cada tasca: una tasca només es marca com a feta
-  quan tots els tests passen i es compleixen tots els criteris d'acceptació.
+- `gradlew test` és la porta d'entrada de cada tasca: no es marca com a feta si algun test falla.
 - `gradlew run` arrenca l'aplicació; cap agent l'executa mai de manera automàtica.
-- Els tests mai no toquen els fitxers reals de `data/`: si necessiten dades, en fan una
-  còpia en un directori temporal.
+- Els tests mai no toquen els fitxers reals de `data/`: si necessiten dades, en fan una còpia
+  en un directori temporal.
 
 ## Idioma
 

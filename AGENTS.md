@@ -25,7 +25,7 @@ These rules apply to every JavaFX project created with this environment:
    - `// ===== GLOBAL VARIABLES =====` — all `static` global variables used by the project (constants, shared state);
    - `// ===== METHODS =====` — every other method: `@FXML` event handlers first, then public helpers, then private helpers.
    No fields or methods outside these three sections.
-3. **Domain logic stays out of controllers.** Pure business logic (calculations, validation, persistence) lives in plain Java classes in their own package, free of JavaFX imports, so it can be unit-tested without a display.
+4. **Domain logic stays out of controllers.** Pure business logic (calculations, validation, persistence) lives in plain Java classes in their own package, free of JavaFX imports, so it can be unit-tested without a display.
 
 ## Agents
 
