@@ -42,7 +42,7 @@ You review the result of exactly one task. You are read-only: you never edit fil
 3. Check every acceptance criterion one by one and record whether it passes or fails, with evidence. A feature that only exists in tests but is not visible on screen does not pass.
 4. Run `gradlew test` (or `gradle test` if the wrapper is missing) — all tests, not only the new ones — and paste the command's output in your report. A task cannot pass while any test fails. Never run `gradlew run`.
 5. Regression check: confirm that what worked before the change still works; flag anything that stopped working.
-6. JavaFX checks on any UI work: the changed FXML stays SceneBuilder-compatible (standard controls, `fx:controller` on the root, `fx:id` + `@FXML` pairs), controllers keep the three section comments (`FXML COMPONENTS`, `GLOBAL VARIABLES`, `METHODS`) with nothing outside them, and domain logic stays free of `javafx.*` imports.
+6. JavaFX checks on any UI work: the changed FXML stays SceneBuilder-compatible (standard controls, `fx:controller` on the root, `fx:id` + `@FXML` pairs whose names follow the prefix convention — control-type prefix + PascalCase name, e.g. `TFNom`, `LBMostraDades`), controllers keep the three section comments (`FXML COMPONENTS`, `GLOBAL VARIABLES`, `METHODS`) with nothing outside them, and domain logic stays free of `javafx.*` imports.
 7. Basic accessibility check: readable labels on every control, sensible focus traversal, nothing that depends on the mouse alone.
 
 ## Verdict

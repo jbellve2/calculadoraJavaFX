@@ -19,7 +19,8 @@ These rules apply to every JavaFX project created with this environment:
    - the root element declares `fx:controller` pointing at the controller class;
    - every bound control uses `fx:id` **and** a matching `@FXML` field in the controller (never `findViewById`-style lookups);
    - only standard JavaFX controls and layouts (or libraries already declared in `build.gradle`); no hand-built markup tricks that SceneBuilder cannot round-trip.
-2. **Controller sections.** Every controller class is organised in exactly three commented sections, in this order:
+2. **`fx:id` naming.** Every `fx:id` used by a controller starts with the control type's prefix, immediately followed by the PascalCase name: `TFNom`, `TFCognom`, `LBMostraDades`. The `@FXML` field keeps the same name. Prefixes: `TF` TextField, `PF` PasswordField, `TA` TextArea, `LB` Label, `BT` Button, `CB` ComboBox, `CK` CheckBox, `RD` RadioButton, `TV` TableView, `LV` ListView, `DP` DatePicker, `SP` Spinner, `SPM` ScrollPane, `SPN` SplitPane, `HB` HBox, `VB` VBox, `GN` GridPane, `BN` BorderPane, `AN` AnchorPane, `FN` FlowPane.
+3. **Controller sections.** Every controller class is organised in exactly three commented sections, in this order:
    - `// ===== FXML COMPONENTS =====` — the `@FXML`-annotated fields bound to the FXML file (`fx:id` references);
    - `// ===== GLOBAL VARIABLES =====` — all `static` global variables used by the project (constants, shared state);
    - `// ===== METHODS =====` — every other method: `@FXML` event handlers first, then public helpers, then private helpers.

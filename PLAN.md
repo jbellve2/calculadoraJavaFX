@@ -8,6 +8,7 @@
 ## Fixed rules (never removed from a project's plan)
 
 - Every `.fxml` file stays SceneBuilder-compatible: one file per screen/dialog, `fx:controller` on the root, `fx:id` + `@FXML` pair for every bound control, standard JavaFX controls and layouts only.
+- Every `fx:id` used by a controller is named with the control-type prefix + PascalCase name (`TFNom`, `LBMostraDades`), same name on the `@FXML` field.
 - Every controller class is organised in three commented sections, in this order: `// ===== FXML COMPONENTS =====`, `// ===== GLOBAL VARIABLES =====`, `// ===== METHODS =====`. Nothing lives outside them.
 - Pure business logic lives in plain Java classes (a `domain` package) free of `javafx.*` imports, unit-tested in `src/test/java/` with JUnit 5 without a display.
 - The project builds and tests with the Gradle wrapper: `gradlew test` is the gate for every task; `gradlew run` starts the app.

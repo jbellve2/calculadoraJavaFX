@@ -11,6 +11,7 @@ The screens must look like a finished product, not a prototype. Follow every rul
 
 - Every `.fxml` file must open and save again in SceneBuilder without loss: one FXML file per screen or dialog, standard JavaFX controls and layouts only (anything else must already be a dependency in `build.gradle`), and an `fx:controller` attribute on the root element pointing at the controller class.
 - Every control referenced from code carries an `fx:id` **and** a matching `@FXML` field. No node lookups by id at runtime.
+- `fx:id` names follow the prefix convention: control-type prefix + PascalCase name (`TFNom`, `TFCognom`, `LBMostraDades`), with the same name on the `@FXML` field.
 - Fixed positions (`AnchorPane` with explicit `layoutX/Y`) are allowed only for single fixed-size dialogs; every resizable screen uses real layout containers.
 
 ## Structure
