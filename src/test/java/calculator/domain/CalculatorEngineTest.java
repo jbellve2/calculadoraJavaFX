@@ -342,6 +342,74 @@ class CalculatorEngineTest {
     }
 
     @Test
+    void memoryKeysKeepTheMemoryRegisterAcrossOperations() {
+        CalculatorEngine engine = new CalculatorEngine();
+        // M+ 12.50: the memory is positive, so only the M indicator lights.
+        type(engine, "12.50");
+        CalcResult added = engine.memoryAdd();
+        assertTrue(added.isMemoryActive());
+        assertFalse(added.isMemoryNegative());
+        // M- 15: the memory turns negative, so the M- indicator lights as well.
+        engine.clearAll();
+        type(engine, "15");
+        CalcResult subtracted = engine.memorySubtract();
+        assertTrue(subtracted.isMemoryActive());
+        assertTrue(subtracted.isMemoryNegative());
+        // MC is the only key that turns both indicators off.
+        CalcResult cleared = engine.memoryClear();
+        assertFalse(cleared.isMemoryActive());
+        assertFalse(cleared.isMemoryNegative());
+    }
+
+    @Test
+    void clearAllKeepsTheMemoryAndRecallShowsTheNegativeValue() {
+        CalculatorEngine engine = new CalculatorEngine();
+        type(engine, "250");
+        engine.memorySubtract();
+        // AC clears the entry and the chain, never the memory (real-device rule).
+        CalcResult reset = engine.clearAll();
+        assertTrue(reset.isMemoryActive());
+        assertTrue(reset.isMemoryNegative());
+        // MR after AC (and after M-) shows the negative amount stored before it.
+        CalcResult recalled = engine.memoryRecall();
+        assertEquals("-250", recalled.getDisplayText());
+        assertTrue(recalled.isMemoryNegative());
+        // Only MC turns the M- indicator off again.
+        assertFalse(engine.memoryClear().isMemoryActive());
+    }
+
+    @Test
+    void conversionRoundTripAtRate161386ReturnsTheOriginalAmount() {
+        CalculatorEngine engine = new CalculatorEngine();
+        engine.rateSet();
+        // Inside the rate editor the Euro key stores the rate typed (four decimals).
+        type(engine, "161.386");
+        engine.convertToEuro();
+        type(engine, "1234.56");
+        CalcResult inEuros = engine.convertToEuro();
+        assertEquals("199,240.7002", inEuros.getDisplayText());
+        // The way back divides by the same rate, so the amount comes back whole.
+        assertEquals("1,234.56", engine.convertToLocal().getDisplayText());
+    }
+
+    @Test
+    void conversionKeysWithoutRateAreIgnored() {
+        CalculatorEngine engine = new CalculatorEngine();
+        // With no rate set the conversion keys do nothing and never raise E.
+        CalcResult euro = engine.convertToEuro();
+        assertEquals("0", euro.getDisplayText());
+        assertFalse(euro.isError());
+        assertFalse(euro.isEuroMode());
+        assertTrue(euro.isLocalMode());
+        type(engine, "1234.56");
+        CalcResult local = engine.convertToLocal();
+        // LOCAL mode has no rate to convert with: the amount shown stays as it is.
+        assertEquals("1,234.56", local.getDisplayText());
+        assertFalse(local.isError());
+        assertFalse(local.isEuroMode());
+    }
+
+    @Test
     void eightDigitCapTruncatesExtraDigitsWithoutError() {
         CalculatorEngine engine = new CalculatorEngine();
         // Nine typed digits: the ninth is silently truncated, no error state.
