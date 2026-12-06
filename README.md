@@ -48,8 +48,8 @@ plantilla) i es torna a començar amb el projecte següent, amb les mateixes reg
 4. **Creeu un fitxer per tasca a `tasks/`** (`T01-…md`, `T02-…md`…) amb què s'ha de construir
    i els seus criteris d'acceptació.
 
-5. **Munteu l'esquelet Gradle** del projecte: `build.gradle` (Java 21, plugin
-   `org.openjfx.javafxplugin`, `application`, JUnit 5), `settings.gradle` i el *wrapper* de
+5. **Munteu l'esquelet Gradle** del projecte: `build.gradle` (nivell de llenguatge Java 11,
+   plugin `org.openjfx.javafxplugin`, `application`, JUnit 5), `settings.gradle` i el *wrapper* de
    Gradle. La plantilla **no** inclou el *wrapper*: genereu-lo amb
    `gradle wrapper --gradle-version 8.14` (o deixeu que IntelliJ el genere) i **commiteu-lo**,
    perquè `gradlew test` és la porta de validació de cada tasca.
@@ -76,8 +76,10 @@ Són a `AGENTS.md` (secció *JavaFX project rules (fixed)*) i els agents les apl
    i un `fx:id` amb el seu camp `@FXML` per a cada control lligat al codi.
 2. **Prefixos dels `fx:id`.** Prefix del tipus de component + nom en PascalCase: `TFNom`,
    `TFCognom`, `LBMostraDades`. El camp `@FXML` manté el mateix nom.
-3. **Tres seccions per controlador.** `// ===== FXML COMPONENTS =====`,
-   `// ===== GLOBAL VARIABLES =====` i `// ===== METHODS =====`, sense res fora d'elles.
+3. **Tres seccions per controlador, amb els tags d'plegament d'IntelliJ.** Cada secció
+   s'envolta amb `//<editor-fold desc="…">` … `//</editor-fold>`: `FXML COMPONENTS`,
+   `GLOBAL VARIABLES` i `METHODS`, sense res fora d'elles (així IntelliJ les mostra com a
+   regions plegables).
 4. **Lògica de domini fora dels controladors.** Càlculs, validacions i accés a dades en classes
    Java plans, sense imports de `javafx.*`, provats amb JUnit 5 a `src/test/java/`.
 
@@ -85,7 +87,7 @@ Són a `AGENTS.md` (secció *JavaFX project rules (fixed)*) i els agents les apl
 
 ```
 /                      ← arrel del repositori (un projecte Gradle)
-├── build.gradle       ← Java 21, plugin org.openjfx.javafxplugin, JUnit 5
+├── build.gradle       ← nivell de llenguatge Java 11, plugin org.openjfx.javafxplugin, JUnit 5
 ├── settings.gradle
 ├── gradle/wrapper/…   ← Gradle wrapper (es genera per projecte, es commuta)
 ├── src/main/java/     ← classe Main, un controlador per FXML, paquet de domini
@@ -107,3 +109,9 @@ Són a `AGENTS.md` (secció *JavaFX project rules (fixed)*) i els agents les apl
 
 L'entorn (agents, skills, comandes, codi i comentaris) s'escriu sempre en **anglès**. L'únic
 contingut en català és el text que veu l'usuari a la interfície i aquest `README.md`.
+
+## Llicència
+
+Aquest entorn plantilla es distribueix sota la llicència **MIT** (vegeu `LICENSE`):
+podeu usar-lo, copiar-lo i modificar-lo lliurement, indicant la titularitat del copyright
+(Josep Vicent Bellver Castelló, 2027).

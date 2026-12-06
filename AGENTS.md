@@ -1,6 +1,6 @@
 # AGENTS.md — OpenCode harness for this repository
 
-This file documents the OpenCode harness: how tasks are tracked, which agents and skills exist, where the code lives and how changes are validated. It is a **generic environment for building JavaFX desktop projects**. Each project built here is a Gradle + JavaFX project opened with IntelliJ IDEA (Community or Ultimate).
+This file documents the OpenCode harness: how tasks are tracked, which agents and skills exist, where the code lives and how changes are validated. It is a **generic environment for building JavaFX desktop projects**. Each project built here is a Gradle + JavaFX project opened with IntelliJ IDEA (Community or Ultimate). The language level is **Java 11** unless a project's `PLAN.md` raises it (the JDK may be newer, e.g. 21, but sources stay Java 11: no `var`, records or other post-11 syntax unless the plan says so).
 
 ## Task workflow
 
@@ -20,11 +20,11 @@ These rules apply to every JavaFX project created with this environment:
    - every bound control uses `fx:id` **and** a matching `@FXML` field in the controller (never `findViewById`-style lookups);
    - only standard JavaFX controls and layouts (or libraries already declared in `build.gradle`); no hand-built markup tricks that SceneBuilder cannot round-trip.
 2. **`fx:id` naming.** Every `fx:id` used by a controller starts with the control type's prefix, immediately followed by the PascalCase name: `TFNom`, `TFCognom`, `LBMostraDades`. The `@FXML` field keeps the same name. Prefixes: `TF` TextField, `PF` PasswordField, `TA` TextArea, `LB` Label, `BT` Button, `CB` ComboBox, `CK` CheckBox, `RD` RadioButton, `TV` TableView, `LV` ListView, `DP` DatePicker, `SP` Spinner, `SPM` ScrollPane, `SPN` SplitPane, `HB` HBox, `VB` VBox, `GN` GridPane, `BN` BorderPane, `AN` AnchorPane, `FN` FlowPane.
-3. **Controller sections.** Every controller class is organised in exactly three commented sections, in this order:
-   - `// ===== FXML COMPONENTS =====` — the `@FXML`-annotated fields bound to the FXML file (`fx:id` references);
-   - `// ===== GLOBAL VARIABLES =====` — all `static` global variables used by the project (constants, shared state);
-   - `// ===== METHODS =====` — every other method: `@FXML` event handlers first, then public helpers, then private helpers.
-   No fields or methods outside these three sections.
+3. **Code sections (IntelliJ folding).** Every section of a class is wrapped in IntelliJ IDEA folding tags, so the sections are real collapsible regions in the IDE, not just comments. A controller class has exactly three sections, in this order, each opened with `//<editor-fold desc="…">` and closed with `//</editor-fold>`:
+   - `//<editor-fold desc="FXML COMPONENTS">` — the `@FXML`-annotated fields bound to the FXML file (`fx:id` references);
+   - `//<editor-fold desc="GLOBAL VARIABLES">` — all `static` global variables used by the project (constants, shared state);
+   - `//<editor-fold desc="METHODS">` — every other method: `@FXML` event handlers first, then public helpers, then private helpers.
+   No fields or methods outside these three sections. Other classes with clearly separated parts (for example a persistence class with parsing, validation and file access) may use the same `//<editor-fold desc="…">` / `//</editor-fold>` wrapping with section names that fit their role.
 4. **Domain logic stays out of controllers.** Pure business logic (calculations, validation, persistence) lives in plain Java classes in their own package, free of JavaFX imports, so it can be unit-tested without a display.
 
 ## Agents
@@ -44,7 +44,7 @@ Defined in `.agents/skills/`.
 
 ## Project structure
 
-- `settings.gradle` / `build.gradle` (repo root) — Gradle build: Java 21, JavaFX via the `org.openjfx.javafxplugin` plugin, `application` plugin for `gradlew run`, JUnit 5 for tests. The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed so the project builds without a system Gradle.
+- `settings.gradle` / `build.gradle` (repo root) — Gradle build: Java 11 language level (the JDK may be newer, e.g. 21), JavaFX via the `org.openjfx.javafxplugin` plugin, `application` plugin for `gradlew run`, JUnit 5 for tests. The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed so the project builds without a system Gradle.
 - `src/main/java/` — Java sources, in packages: the `Main` class that loads the first FXML, one controller per FXML file, and a `domain` (or similar) package with the pure logic.
 - `src/main/resources/fxml/` — the `.fxml` files, one per screen, SceneBuilder-compatible.
 - `src/main/resources/styles/` — the `.css` files applied through the scene or root node `stylesheets` property.

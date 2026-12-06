@@ -43,22 +43,25 @@ You implement exactly one task at a time, handed to you by the orchestrator.
 
 ## Application architecture
 
-- The project is a Gradle + JavaFX desktop app at the repo root, opened with IntelliJ IDEA. `settings.gradle` and `build.gradle` live at the root; the Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed and is the way to build and test from the command line.
+- The project is a Gradle + JavaFX desktop app at the repo root, opened with IntelliJ IDEA. `settings.gradle` and `build.gradle` live at the root; the Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed and is the way to build and test from the command line. The language level is Java 11 unless `PLAN.md` says otherwise: the JDK may be newer (e.g. 21), but write Java 11 source — no `var`, records, text blocks or other post-11 syntax.
 - Java sources live in `src/main/java/`, split into packages: the `Main` class that loads the first FXML, one controller class per FXML file, and a `domain` package with the pure business logic.
 - FXML files live in `src/main/resources/fxml/`, one per screen or dialog, and must stay SceneBuilder-compatible: standard JavaFX controls and layouts only, an `fx:controller` attribute on the root element, and an `fx:id` plus matching `@FXML` field for every bound control.
 - Every `fx:id` used from a controller is named with the control type's prefix followed by the PascalCase name, and the `@FXML` field keeps the same name: `TFNom`, `TFCognom`, `LBMostraDades`. Common prefixes: `TF` TextField, `PF` PasswordField, `TA` TextArea, `LB` Label, `BT` Button, `CB` ComboBox, `CK` CheckBox, `RD` RadioButton, `TV` TableView, `LV` ListView, `DP` DatePicker, `SP` Spinner, `SPM` ScrollPane, `SPN` SplitPane, `HB` HBox, `VB` VBox, `GN` GridPane, `BN` BorderPane, `AN` AnchorPane, `FN` FlowPane.
 - Stylesheets live in `src/main/resources/styles/` and are applied through the scene or root node `stylesheets` property, never with inline `setStyle` calls scattered around the code.
-- Controller classes are always organised in exactly three commented sections, in this order, with nothing outside them:
+- Controller classes are always organised in exactly three sections, in this order, with nothing outside them. Each section is wrapped in IntelliJ IDEA folding tags — `//<editor-fold desc="…">` to open it and `//</editor-fold>` to close it — so the sections collapse as real regions in the IDE (other classes with clearly separated parts may use the same wrapping with section names that fit their role):
 
   ```java
-  // ===== FXML COMPONENTS =====
+  //<editor-fold desc="FXML COMPONENTS">
   // @FXML fields bound to fx:id references in the FXML file
+  //</editor-fold>
 
-  // ===== GLOBAL VARIABLES =====
+  //<editor-fold desc="GLOBAL VARIABLES">
   // static constants and shared state
+  //</editor-fold>
 
-  // ===== METHODS =====
+  //<editor-fold desc="METHODS">
   // @FXML event handlers first, then public helpers, then private helpers
+  //</editor-fold>
   ```
 
 - Keep pure business logic (calculations, validation, file or database access) in plain Java classes in the `domain` package, free of `javafx.*` imports, so it can be unit-tested without a display. Controllers stay thin: they read from and write to domain objects and update the UI, nothing else.

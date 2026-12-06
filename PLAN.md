@@ -9,7 +9,8 @@
 
 - Every `.fxml` file stays SceneBuilder-compatible: one file per screen/dialog, `fx:controller` on the root, `fx:id` + `@FXML` pair for every bound control, standard JavaFX controls and layouts only.
 - Every `fx:id` used by a controller is named with the control-type prefix + PascalCase name (`TFNom`, `LBMostraDades`), same name on the `@FXML` field.
-- Every controller class is organised in three commented sections, in this order: `// ===== FXML COMPONENTS =====`, `// ===== GLOBAL VARIABLES =====`, `// ===== METHODS =====`. Nothing lives outside them.
+- The language level is Java 11 unless this plan raises it: the JDK may be newer (e.g. 21), but sources stay Java 11 (no `var`, records or other post-11 syntax).
+- Every controller class is organised in three IntelliJ folding-tag sections, in this order: `//<editor-fold desc="FXML COMPONENTS">`, `desc="GLOBAL VARIABLES"`, `desc="METHODS"`, each closed with `//</editor-fold>`. Nothing lives outside them.
 - Pure business logic lives in plain Java classes (a `domain` package) free of `javafx.*` imports, unit-tested in `src/test/java/` with JUnit 5 without a display.
 - The project builds and tests with the Gradle wrapper: `gradlew test` is the gate for every task; `gradlew run` starts the app.
 
@@ -21,7 +22,7 @@
 
 ```
 /                          ← repo root (one Gradle project)
-├── build.gradle           ← Java 21, JavaFX plugin, JUnit 5
+├── build.gradle           ← Java 11 language level, JavaFX 17 (Java 11-compatible), JUnit 5
 ├── settings.gradle
 ├── gradle/wrapper/…       ← committed Gradle wrapper
 ├── src/main/java/         ← Main class, one controller per FXML, domain package
