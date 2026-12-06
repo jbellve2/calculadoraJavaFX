@@ -15,17 +15,14 @@ permissions:
     resource: "*"
     effect: allow
   - action: shell
-    resource: "gradlew test *"
+    resource: "*gradlew*"
     effect: allow
   - action: shell
-    resource: "gradlew test"
+    resource: "*gradle*"
     effect: allow
   - action: shell
-    resource: "gradle test *"
-    effect: allow
-  - action: shell
-    resource: "gradle test"
-    effect: allow
+    resource: "*gradle* run*"
+    effect: deny
   - action: skill
     resource: "code-review"
     effect: allow
