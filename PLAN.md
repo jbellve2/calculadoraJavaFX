@@ -141,8 +141,8 @@ A desktop calculator that imitates the classic Casio MS-80VER II desk calculator
 <!-- One line per task: `N. [status] TXX — Title — tasks/TXX-file.md (Depends on: TYY)`.
      /next-task reads and writes this section; keep it current. -->
 
-1. [ready] T01 — Project skeleton, Gradle build and resources — tasks/T01-project-skeleton.md
-2. [backlog] T02 — Math engine (CalculatorEngine) + unit tests — tasks/T02-math-engine.md (Depends on: T01)
+1. [done] T01 — Project skeleton, Gradle build and resources — tasks/T01-project-skeleton.md
+2. [done] T02 — Math engine (CalculatorEngine) + unit tests — tasks/T02-math-engine.md (Depends on: T01)
 3. [backlog] T03 — Memory register + currency converter + persistence — tasks/T03-memory-currency.md (Depends on: T02)
 4. [backlog] T04 — FXML irregular key-grid layout — tasks/T04-fxml-grid-layout.md (Depends on: T01)
 5. [backlog] T05 — Retro-metal CSS (case, LCD, keys) — tasks/T05-retro-metal-css.md (Depends on: T04)
