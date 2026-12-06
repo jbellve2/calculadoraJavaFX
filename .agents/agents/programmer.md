@@ -43,7 +43,7 @@ You implement exactly one task at a time, handed to you by the orchestrator.
 
 ## Application architecture
 
-- The project is a Gradle + JavaFX desktop app at the repo root, opened with IntelliJ IDEA. `settings.gradle` and `build.gradle` live at the root; the Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed and is the way to build and test from the command line. The language level is Java 11 unless `PLAN.md` says otherwise: the JDK may be newer (e.g. 21), but write Java 11 source — no `var`, records, text blocks or other post-11 syntax.
+- The project is a Gradle + JavaFX desktop app at the repo root, opened with IntelliJ IDEA. `settings.gradle.kts` and `build.gradle.kts` (Kotlin DSL) live at the root; the Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed and is the way to build and test from the command line. The language level is Java 11 unless `PLAN.md` says otherwise: the JDK may be newer (e.g. 21), but write Java 11 source — no `var`, records, text blocks or other post-11 syntax.
 - Java sources live in `src/main/java/`, split into packages: the `Main` class that loads the first FXML, one controller class per FXML file, and a `domain` package with the pure business logic.
 - FXML files live in `src/main/resources/fxml/`, one per screen or dialog, and must stay SceneBuilder-compatible: standard JavaFX controls and layouts only, an `fx:controller` attribute on the root element, and an `fx:id` plus matching `@FXML` field for every bound control.
 - Every `fx:id` used from a controller is named with the control type's prefix followed by the PascalCase name, and the `@FXML` field keeps the same name: `TFNom`, `TFCognom`, `LBMostraDades`. Common prefixes: `TF` TextField, `PF` PasswordField, `TA` TextArea, `LB` Label, `BT` Button, `CB` ComboBox, `CK` CheckBox, `RD` RadioButton, `TV` TableView, `LV` ListView, `DP` DatePicker, `SP` Spinner, `SPM` ScrollPane, `SPN` SplitPane, `HB` HBox, `VB` VBox, `GN` GridPane, `BN` BorderPane, `AN` AnchorPane, `FN` FlowPane.
@@ -71,7 +71,7 @@ You implement exactly one task at a time, handed to you by the orchestrator.
 
 1. Read the task file in `tasks/` you were pointed to, including its acceptance criteria, before touching any code.
 2. Plan the smallest change that satisfies every criterion. Keep changes small, focused and self-contained; do not refactor or "improve" unrelated code.
-3. Do not add third-party dependencies unless the task file explicitly requires one. If one is required, add it to `build.gradle` and say so in your report.
+3. Do not add third-party dependencies unless the task file explicitly requires one. If one is required, add it to `build.gradle.kts` and say so in your report.
 4. Implement the change. A task that adds a feature must make it visible on screen, not only in tests: after every change the affected screen redraws itself with the new data without restarting the app, and shows a visible message (a `Label` or `Alert`) instead of failing silently when an operation cannot be completed.
 5. Keep the domain logic in plain Java classes, separate from the controllers, and keep its unit tests in `src/test/java/` (JUnit 5, `org.junit.jupiter`). Tests must not need a display and must not touch the real files under `data/`: when a test needs data, copy it to a temporary directory first.
 6. Run `gradlew test` (or `gradle test` if the wrapper is missing) and fix anything you broke before reporting back.

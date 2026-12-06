@@ -18,7 +18,7 @@ These rules apply to every JavaFX project created with this environment:
    - one FXML file per screen/dialog, loaded through `FXMLLoader` with a matching controller;
    - the root element declares `fx:controller` pointing at the controller class;
    - every bound control uses `fx:id` **and** a matching `@FXML` field in the controller (never `findViewById`-style lookups);
-   - only standard JavaFX controls and layouts (or libraries already declared in `build.gradle`); no hand-built markup tricks that SceneBuilder cannot round-trip.
+   - only standard JavaFX controls and layouts (or libraries already declared in `build.gradle.kts`); no hand-built markup tricks that SceneBuilder cannot round-trip.
 2. **`fx:id` naming.** Every `fx:id` used by a controller starts with the control type's prefix, immediately followed by the PascalCase name: `TFNom`, `TFCognom`, `LBMostraDades`. The `@FXML` field keeps the same name. Prefixes: `TF` TextField, `PF` PasswordField, `TA` TextArea, `LB` Label, `BT` Button, `CB` ComboBox, `CK` CheckBox, `RD` RadioButton, `TV` TableView, `LV` ListView, `DP` DatePicker, `SP` Spinner, `SPM` ScrollPane, `SPN` SplitPane, `HB` HBox, `VB` VBox, `GN` GridPane, `BN` BorderPane, `AN` AnchorPane, `FN` FlowPane.
 3. **Code sections (IntelliJ folding).** Every section of a class is wrapped in IntelliJ IDEA folding tags, so the sections are real collapsible regions in the IDE, not just comments. A controller class has exactly three sections, in this order, each opened with `//<editor-fold desc="…">` and closed with `//</editor-fold>`:
    - `//<editor-fold desc="FXML COMPONENTS">` — the `@FXML`-annotated fields bound to the FXML file (`fx:id` references);
@@ -44,7 +44,7 @@ Defined in `.agents/skills/`.
 
 ## Project structure
 
-- `settings.gradle` / `build.gradle` (repo root) — Gradle build: Java 11 language level (the JDK may be newer, e.g. 21), JavaFX via the `org.openjfx.javafxplugin` plugin, `application` plugin for `gradlew run`, JUnit 5 for tests. The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed so the project builds without a system Gradle.
+- `settings.gradle.kts` / `build.gradle.kts` (repo root, Kotlin DSL) — Gradle build: Java 11 language level (the JDK may be newer, e.g. 21), JavaFX via the `org.openjfx.javafxplugin` plugin, `application` plugin for `gradlew run`, JUnit 5 for tests. The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed so the project builds without a system Gradle.
 - `src/main/java/` — Java sources, in packages: the `Main` class that loads the first FXML, one controller per FXML file, and a `domain` (or similar) package with the pure logic.
 - `src/main/resources/fxml/` — the `.fxml` files, one per screen, SceneBuilder-compatible.
 - `src/main/resources/styles/` — the `.css` files applied through the scene or root node `stylesheets` property.

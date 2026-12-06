@@ -22,8 +22,8 @@
 
 ```
 /                          ← repo root (one Gradle project)
-├── build.gradle           ← Java 11 language level, JavaFX 17 (Java 11-compatible), JUnit 5
-├── settings.gradle
+├── build.gradle.kts       ← Java 11 language level, JavaFX 21 (JavaFX Gradle plugin), JUnit 5
+├── settings.gradle.kts
 ├── gradle/wrapper/…       ← committed Gradle wrapper
 ├── src/main/java/         ← Main class, one controller per FXML, domain package
 ├── src/main/resources/fxml/     ← SceneBuilder-compatible screens
