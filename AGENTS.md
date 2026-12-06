@@ -9,6 +9,7 @@ The task workflow described in this section runs **only** when the user runs the
 - Tasks are Markdown files in `tasks/`, one file per task, with its acceptance criteria.
 - The `## Tasks` section of `PLAN.md` is the single source of truth for task order and status. Statuses: `N:[backlog]`, `N:[ready]`, `N:[in progress]`, `N:[in review]` and `N:[done]`.
 - `/next-task` (defined in `.agents/commands/next-task.md`) picks the highest-priority `[ready]` task (lowest N), implements that one task only, validates its acceptance criteria, marks it `[done]` only when every criterion passes and `gradlew test` is green, and makes one commit (`TXX: <title>`). One task per run; never start a second one.
+- Commits stay **local**: no agent runs `git push`. Pushing needs the user's explicit approval (`opencode.json` keeps `git push*` on `ask`) and, once branch protection is enabled on GitHub, a pull request. See `README.md` (*Blindar la plantilla*) for how to re-enable pushing.
 
 ## JavaFX project rules (fixed)
 
@@ -27,6 +28,8 @@ These rules apply to every JavaFX project created with this environment:
    No fields or methods outside these three sections. Other classes with clearly separated parts (for example a persistence class with parsing, validation and file access) may use the same `//<editor-fold desc="…">` / `//</editor-fold>` wrapping with section names that fit their role.
 4. **Domain logic stays out of controllers.** Pure business logic (calculations, validation, persistence) lives in plain Java classes in their own package, free of JavaFX imports, so it can be unit-tested without a display.
 5. **Classpath, not module path.** No project creates a `module-info.java`: sources compile and run on the classpath (unnamed module) and JavaFX comes from the `org.openjfx.javafxplugin` plugin as dependencies. This keeps non-modular third-party libraries usable and avoids `--add-opens`/`--add-exports` clutter in code and tests.
+6. **No lambda expressions.** Java code contains no lambda expressions (`->`): event handlers are wired in FXML through `onAction="#methodName"` attributes pointing at named controller methods, and loops are used instead of Stream-API chains (which would need lambdas).
+7. **CSS by default.** Every screen/form loads a stylesheet from `src/main/resources/styles/` by default (through the scene or root node `stylesheets` property); inline `style="-…"` attributes and scattered `setStyle` calls are not used.
 
 ## Agents
 
@@ -48,7 +51,7 @@ Defined in `.agents/skills/`.
 - `settings.gradle.kts` / `build.gradle.kts` (repo root, Kotlin DSL) — Gradle build: Java 11 language level (the JDK may be newer, e.g. 21), JavaFX via the `org.openjfx.javafxplugin` plugin, `application` plugin for `gradlew run`, JUnit 5 for tests. The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed so the project builds without a system Gradle.
 - `src/main/java/` — Java sources, in packages: the `Main` class that loads the first FXML, one controller per FXML file, and a `domain` (or similar) package with the pure logic.
 - `src/main/resources/fxml/` — the `.fxml` files, one per screen, SceneBuilder-compatible.
-- `src/main/resources/styles/` — the `.css` files applied through the scene or root node `stylesheets` property.
+- `src/main/resources/styles/` — the `.css` files applied through the scene or root node `stylesheets` property; every screen loads a stylesheet by default (CSS is on by default, not an afterthought).
 - `src/test/java/` — JUnit 5 unit tests for the domain package (JavaFX-independent code only).
 - `data/` — optional data files (e.g. JSON) read and written only through the persistence classes, never embedded in code.
 - `tasks/` — one Markdown file per task, with its acceptance criteria.

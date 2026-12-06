@@ -14,6 +14,8 @@
 - Pure business logic lives in plain Java classes (a `domain` package) free of `javafx.*` imports, unit-tested in `src/test/java/` with JUnit 5 without a display.
 - The project builds and tests with the Gradle wrapper: `gradlew test` is the gate for every task; `gradlew run` starts the app.
 - The project compiles and runs on the **classpath**, never the module path: no `module-info.java` is created and JavaFX comes from the `org.openjfx.javafxplugin` plugin as dependencies.
+- No lambda expressions (`->`) in Java code: event handlers are wired in FXML through `onAction="#methodName"` attributes pointing at named controller methods, and loops are used instead of Stream-API chains.
+- Every screen/form loads a stylesheet from `src/main/resources/styles/` by default (through the scene or root node `stylesheets` property); no inline `style="-…"` attributes or scattered `setStyle` calls.
 
 ## Project
 

@@ -59,6 +59,38 @@ plantilla) i es torna a començar amb el projecte següent, amb les mateixes reg
    agafa **una sola tasca** `[ready]`, la delega al `programmer`, la fa validar al `reviewer`
    (que executa `gradlew test`) i, si tot passa, la marca `[done]` i fa un commit `TXX: <títol>`.
 
+## Blindar la plantilla perquè cap projecte hi faci push
+
+Aquest repositori és la **plantilla**: el codi dels projectes no hi ha de tornar mai. Quan cloneu
+la plantilla per treballar, el remot `origin` continua apuntant aquí i un `git push` distorsionaria
+la plantilla. Dues maneres d'evitar-ho, totes dues reversibles:
+
+- **Protecció de branca a GitHub (la que ho tapa tot).** A la web de `ProjectesJavaFX`:
+  *Settings → Branches → Add branch protection rule*, amb el patró `master`, i activeu
+  **Require a pull request before merging** i **Do not allow bypassing the above settings**.
+  Així cap còpia descarregada hi pot fer push directe, encara que l'intenti. Per tornar-hi a
+  permetre els pushes, editeu o esborreu la regla a *Settings → Branches → Branch protection rules*
+  (cal ser-hi administrador).
+- **Bloqueig local del remot (immediat, d'una màquina).** A la còpia de treball, desconnecteu
+  l'`origin` de la plantilla:
+
+  ```powershell
+  git remote rename origin template          # la plantilla deixa de ser el remot de push
+  git remote add origin <URL del remot propi del projecte>
+  ```
+
+  Si el projecte no té remot propi, n'hi ha prou amb desactivar el push d'`origin`:
+
+  ```powershell
+  git remote set-url --push origin https://github.com/jbellve2/ProjectesJavaFX-no-push.git
+  ```
+
+  (falla amb *repository not found*). Per reactivar-ho:
+  `git remote set-url --push origin https://github.com/jbellve2/ProjectesJavaFX.git`.
+
+A més, `opencode.json` manté `"git push*": "ask"`, així que cap agent d'OpenCode pot fer un push
+sense que l'usuari l'aprovï expressament.
+
 ## Com funciona el mètode
 
 - El pla (`PLAN.md`) és l'única font de veritat sobre l'ordre i l'estat de les tasques.
@@ -83,6 +115,12 @@ Són a `AGENTS.md` (secció *JavaFX project rules (fixed)*) i els agents les apl
    regions plegables).
 4. **Lògica de domini fora dels controladors.** Càlculs, validacions i accés a dades en classes
    Java plans, sense imports de `javafx.*`, provats amb JUnit 5 a `src/test/java/`.
+5. **Classpath, no module path.** Cap projecte crea `module-info.java`: es compila i s'executa al
+   classpath i JavaFX hi entra com a dependència del plugin `org.openjfx.javafxplugin`.
+6. **Sense expressions lambda.** No hi ha `->` al codi Java: els gestors d'esdeveniments es lliguen
+   al FXML amb `onAction="#mètode"` i els bucles substitueixen les cadenes de l'Stream API.
+7. **CSS per defecte.** Tota pantalla carrega un full d'estil de `src/main/resources/styles/`;
+   no s'usen atributs `style="-…"` inline ni crides `setStyle` escampades pel codi.
 
 ## Estructura d'un projecte
 
