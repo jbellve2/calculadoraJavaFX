@@ -1,9 +1,8 @@
-# JavaFX Project — Build Plan (template)
+# JavaFX Project — Build Plan: Desktop Calculator (Casio MS-80VER II style)
 
-> This file is the single source of truth for one JavaFX project built with this environment.
-> When a new project starts, replace this template with its concrete plan: keep the
-> `## Tasks` section as the task tracker (statuses `N:[backlog]`, `N:[ready]`, `N:[in progress]`,
-> `N:[in review]`, `N:[done]`) and keep the fixed JavaFX rules below unchanged.
+> This file is the single source of truth for this JavaFX project.
+> It keeps the fixed JavaFX rules unchanged and adds the concrete plan: goal, folder
+> structure, data model, features and the `## Tasks` task tracker used by `/next-task`.
 
 ## Fixed rules (never removed from a project's plan)
 
@@ -20,35 +19,140 @@
 
 ## Project
 
-<replace with the project goal: what the teacher/user can do, in two or three sentences>
+A desktop calculator that imitates the classic Casio MS-80VER II desk calculator: blue metallic case, green-grey 8-digit LCD with top status indicators (`M`, `-`, `Euro`, `Rate`) and a right-side active-operator marker, and physical-looking keys. Full four-function arithmetic with immediate-execution chaining, percent, sign change, independent memory (MC/MR/M-/M+), configurable currency conversion (Local / Euro / RATE SET), double zero, backspace and a clear distinction between `C` (clear entry) and `AC` (all clear). Mouse and physical keyboard are fully supported.
+
+**Closed technology decisions (owner-approved):**
+
+| Decision | Choice | Rationale |
+| --- | --- | --- |
+| Language level | **Java 11 (source level) on JDK 21** | Fixed template rule: no `var`, no records, no post-11 syntax. |
+| UI toolkit | **JavaFX 21** via `org.openjfx.javafxplugin` | Template rule; classpath (no `module-info.java`). |
+| Build | **Gradle, Kotlin DSL**, Gradle wrapper 8.14 | Template rule; `gradlew test` is the gate for every task. |
+| Pattern | **Strict MVC**: Model = plain `domain` package (zero `javafx.*` imports), View = FXML + CSS, Controller = thin bridge | MVVM would force `javafx.beans` into the ViewModel, breaking the domain-separation rule. |
+| 7-segment font | **DSEG7 Classic** (free license) in `src/main/resources/fonts/`, loaded with `Font.loadFont(...)` in `Main` and used through `fontFamily` in CSS | JavaFX CSS does not support `@font-face`. Fallback (decided in T05): monospaced digits on the LCD background if the font cannot be shipped. |
+
+**Closed design decisions (owner-approved):**
+
+- The key grid is **faithful to the real MS-80VER II**: narrow top function row, then a 5-column body with memory/edit keys on the left, digits in the middle and operators on the right (exact cell map in `tasks/T04-fxml-grid-layout.md`).
+- `%` uses the **real Casio behaviour**: with `×`/`÷` it is a relative percent (`A×B%` = `A×B/100`); with `+`/`-` it computes `A±A·B/100`.
 
 ## Folder structure
 
 ```
-/                          ← repo root (one Gradle project)
-├── .gitattributes           ← LF line endings + binary markers (the project also runs on Linux)
-├── build.gradle.kts       ← Java 11 language level, JavaFX 21 (JavaFX Gradle plugin), JUnit 5
+/                                        ← repo root (one Gradle project)
+├── .gitattributes                       ← LF endings + binary markers (already present)
+├── AGENTS.md                            ← harness rules (already present)
+├── PLAN.md                              ← this file
+├── README.md                            ← template docs (already present)
 ├── settings.gradle.kts
-├── gradle/wrapper/…       ← committed Gradle wrapper (`gradlew` keeps its executable bit)
-├── src/main/java/         ← Main class, one controller per FXML, domain package
-├── src/main/resources/fxml/     ← SceneBuilder-compatible screens
-├── src/main/resources/styles/   ← CSS applied through the scene or root node
-├── src/test/java/         ← JUnit 5 unit tests for the domain package
-├── data/                  ← optional data files, accessed only through persistence classes
-└── tasks/                 ← one Markdown file per task, with its acceptance criteria
+├── build.gradle.kts                     ← Java 11 source level, JavaFX 21, JUnit 5
+├── gradle/wrapper/…                     ← Gradle wrapper 8.14 (gradlew keeps +x bit, LF endings)
+├── src/main/java/calculator/
+│   ├── Main.java                        ← launcher: loads FXML, scene, CSS, font
+│   ├── ui/
+│   │   └── CalculatorController.java    ← the ONLY controller (FXML ↔ domain bridge)
+│   └── domain/                          ← pure logic, ZERO javafx.* imports
+│       ├── CalcResult.java              ← immutable snapshot: display text + indicator flags
+│       ├── DisplayMode.java             ← enum: NORMAL, RATE_SET, ERROR
+│       ├── CalculatorEngine.java        ← arithmetic state machine (the core)
+│       ├── MemoryRegister.java          ← M register (MC/MR/M-/M+), M and M- indicators
+│       ├── CurrencyConverter.java       ← LOCAL/EURO modes + configurable rate (RATE SET)
+│       └── SettingsRepository.java      ← reads/writes data/settings.json (Path/Files only)
+├── src/main/resources/
+│   ├── fxml/calculator.fxml             ← ONE screen, fx:controller on the root
+│   ├── styles/calculator.css            ← blue metallic case, LCD, keys
+│   └── fonts/DSEG7Classic-Bold.ttf      ← 7-segment font (free license)
+├── src/test/java/calculator/domain/     ← JUnit 5, headless, no display needed
+│   ├── CalculatorEngineTest.java
+│   ├── MemoryRegisterTest.java
+│   └── CurrencyConverterTest.java
+├── data/
+│   └── settings.json                    ← active rate + currency mode, via SettingsRepository only
+└── tasks/
+    ├── T01-project-skeleton.md
+    ├── T02-math-engine.md
+    ├── T03-memory-currency.md
+    ├── T04-fxml-grid-layout.md
+    ├── T05-retro-metal-css.md
+    └── T06-controller-keyboard.md
 ```
+
+## Architecture (component responsibilities)
+
+### Model layer — `calculator.domain` (plain Java, unit-testable without a display)
+
+1. **`CalculatorEngine`** — the core state machine. Receives high-level intents (`digit(char)`, `dot()`, `operator(op)`, `equals()`, `percent()`, `sign()`, `back()`, `clearEntry()`, `clearAll()`, `doubleZero()`, memory and conversion intents) and returns a `CalcResult`. Owns: the entry buffer (max 8 digits + sign + decimal point), the pending-operator state, the last-operation register (repeat with `=`) and the `E` error state (overflow > 8 significant digits, division by zero). Arithmetic uses `BigDecimal` with `MathContext(10, HALF_UP)`.
+2. **`MemoryRegister`** — MC/MR/M-/M+; stores the memory value, the `M` indicator flag and the memory sign. `AC` does NOT clear memory; only `MC` does.
+3. **`CurrencyConverter`** — LOCAL and EURO modes; converts the displayed value with the active rate (4 decimals); RATE SET mode edits the rate. If the rate is 0 or unset, conversion keys are ignored (no error).
+4. **`CalcResult`** — immutable snapshot the controller reads to paint the screen: display string (thousands separator, max 8 digits), `DisplayMode`, active operator character, and flags `memoryActive`, `memoryNegative`, `euroMode`, `localMode`, `rateSet`, `error`.
+5. **`SettingsRepository`** — the only class allowed to read/write `data/settings.json`; paths built with `Path`/`Paths.get` only.
+
+### View layer — resources
+
+6. **`calculator.fxml`** — one file, SceneBuilder-compatible: root `BorderPane` (or `VBox`) with a style class; top `HBox` of micro-indicator labels (`LBLMemory`, `LBLSign`, `LBLEuro`, `LBLRate`); the LCD `Label` `fx:id="LCDisplay"` plus a right-aligned operator `Label` `fx:id="LBOperator"`; solar-panel decoration as a styled `Region`; the key grid in `GridPane`/`HBox` rows. Every bound control has `fx:id` + matching `@FXML` field; every button uses `onAction="#onKey"` or a named method (no lambdas).
+7. **`calculator.css`** — all visual finish: linear gradients for the blue metallic case, inner/outer `dropshadow` for 3D volume, sunken green-grey LCD (≈`#b8c4a8`) with inset border, navy-blue rounded keys with a `:pressed` state that inverts the relief, orange `C`/`AC` keys. No inline `style="-…"` and no `setStyle` calls anywhere.
+
+### Controller layer
+
+8. **`Main.java`** — loads the FXML, builds the `Scene`, attaches the stylesheet and loads the DSEG7 font (`Font.loadFont`), fixes title and non-resizable size.
+9. **`CalculatorController`** — **zero math**: every key delegates to `CalculatorEngine` / `MemoryRegister` / `CurrencyConverter` and repaints the LCD and indicator labels from the returned `CalcResult`. Physical keyboard handled through `Scene.setOnKeyPressed` with a `switch`/`if` over `KeyCode` (no lambdas). Organised in the three IntelliJ folding sections: `FXML COMPONENTS`, `GLOBAL VARIABLES`, `METHODS`.
+
+## State machine and edge cases (closed spec — one unit test each)
+
+### Display states
+
+| State | Screen shows | Exits on |
+| --- | --- | --- |
+| `ENTRY` (typing a number) | entry buffer; `+/-` toggles its sign | digit, `.` (one point only), operator, `=`, `C`/`AC` |
+| `OPERATOR_PENDING` | pending operand; right operator marker (`+ - × ÷`) lights | new digit starts a fresh entry; pressing the operator again replaces it |
+| `RESULT` (after `=` or operator) | result; the next digit starts a NEW entry | digit (new entry), operator (chaining), `=` (repeat last op) |
+| `RATE_SET` | active rate (4 decimals) + `Rate` indicator; `Local` enters, `Euro` exits | digits, `.`, `+/-` edit the rate; `Local`/`Euro` exit the mode |
+| `ERROR` (`E`) | `E` on the right of the screen; everything locked except `AC` (and `C`) | `AC` → clean state; every other key ignored |
+
+### Edge-case rules
+
+1. **Overflow > 8 significant digits** → `ERROR` with `E`; locked until `AC`/`C`. `BigDecimal` `MathContext(10, HALF_UP)` avoids binary-float artifacts (`0.1+0.2` must show `0.3`).
+2. **Division by zero** → same `ERROR`/`E` state.
+3. **`00` key**: ignored when the entry is `"0"` or empty; otherwise appends two zeros, respecting the 8-digit cap (extra digits truncated, no error).
+4. **Decimal point**: ignored if a point already exists; a lone `.` becomes `0.`.
+5. **`▶` backspace**: deletes the last digit; with one digit left returns to `0`; ignored in `RESULT` and `ERROR`.
+6. **`C`** clears only the current entry (operand and pending operator survive); **`AC`** resets everything (operand, operator, `RATE_SET`, `ERROR`) but **never** the memory register (real-device behaviour; `MC` clears memory).
+7. **Chaining**: immediate-execution mode like the real Casio — `2+3+` evaluates `5` at the second `+`. Repeated `=` repeats the last operation (`5+2==` → `9`).
+8. **`%`**: with `×`/`÷` it is a relative percent (`A×B%` = `A×B/100`); with `+`/`-` it computes `A±A·B/100`; in `RATE_SET` context the key doubles as the rate editor entry (dual function, as on the real device).
+9. **Memory**: `MR` recalls M into the display (as a `RESULT`); `M-` on a negative memory lights the `M-` micro-indicator; `AC` does not clear M.
+10. **Conversion**: `Local`/`Euro` convert the displayed value with the active rate; with rate 0/unset the key is ignored (no error).
+11. **`+/-`** toggles the sign of the current entry or result only (never of an already-closed operand).
 
 ## Data model
 
-<describe the data files or database here: shape, keys, derived values, cascade rules>
+- `data/settings.json` (optional, created on first write): `{ "rate": 161.386, "mode": "EURO" }` — the active conversion rate (4 decimals) and the currency mode (`LOCAL` / `EURO`). Read and written **only** through `SettingsRepository`; tests that need it copy it into a temp directory and never touch the real file.
 
 ## Features (build order)
 
-<numbered list of features, each one later expanded into a task file in tasks/>
+1. Gradle + JavaFX skeleton with the 7-segment font and base CSS (T01).
+2. Math engine: arithmetic, 8-digit cap, chaining, percent, error states (T02).
+3. Memory register + currency converter + settings persistence (T03).
+4. FXML layout of the irregular key grid (T04).
+5. Retro-metal CSS: case, LCD, key relief and press effects (T05).
+6. Controller wiring + physical keyboard support (T06).
 
 ## Tasks
 
 <!-- One line per task: `N. [status] TXX — Title — tasks/TXX-file.md (Depends on: TYY)`.
      /next-task reads and writes this section; keep it current. -->
 
-1. [backlog] — no tasks defined yet.
+1. [ready] T01 — Project skeleton, Gradle build and resources — tasks/T01-project-skeleton.md
+2. [backlog] T02 — Math engine (CalculatorEngine) + unit tests — tasks/T02-math-engine.md (Depends on: T01)
+3. [backlog] T03 — Memory register + currency converter + persistence — tasks/T03-memory-currency.md (Depends on: T02)
+4. [backlog] T04 — FXML irregular key-grid layout — tasks/T04-fxml-grid-layout.md (Depends on: T01)
+5. [backlog] T05 — Retro-metal CSS (case, LCD, keys) — tasks/T05-retro-metal-css.md (Depends on: T04)
+6. [backlog] T06 — Controller wiring + physical keyboard — tasks/T06-controller-keyboard.md (Depends on: T02, T03, T04, T05)
+
+## Verification strategy
+
+- **Automated gate (every phase):** the full `gradlew test` suite must be green, not only the new tests — the gate for marking a task `[done]`.
+- **T01:** `gradlew test` + one manual `gradlew run` by the human (never by an agent) to confirm the font and CSS load; check `gradlew` has the +x bit and LF endings.
+- **T02/T03 (domain):** headless JUnit 5 per domain class; an oracle table for the edge-case spec (e.g. `2+3+=` → `5`; `5×2==` → `20`; `99999999×99999999` → `E`; `5/0` → `E`; `0` then `00` → `0`; percent with `+` and with `×`). Persistence tests use a temp directory, never real `data/` files.
+- **T04 (layout):** static checklist — opens in SceneBuilder without errors; every `fx:id` has its `@FXML` twin; the `+` key keeps `rowSpan=2` at any window width; logical tab traversal (memory/edit row first, then each body row left-to-right, `=` reachable right after the `+`/`-` keys).
+- **T05 (visual):** screenshot comparison against a checklist — blue gradient case with double inner/outer border shadow, sunken green-grey LCD with 7-segment digits, top indicators `M - Euro Rate`, active-operator marker on the right, `:pressed` state visibly sinks each key.
+- **T06 (integration):** a keymap table (physical key → virtual key → engine intent) verified manually, plus domain tests covering the same paths; final `code-review` pass (SceneBuilder compatibility, controller sections, domain separation, LCD text/background contrast and `focusedTraversable` for basic accessibility).
