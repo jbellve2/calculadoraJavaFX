@@ -1,10 +1,10 @@
 # Entorn plantilla per a projectes JavaFX
 
 Aquest repositori **no és una aplicació**: és una **plantilla d'entorn de treball** per crear
-aplicacions d'escriptori amb **JavaFX** (Gradle + JavaFX 21, obertes amb IntelliJ IDEA) amb
-OpenCode com a agent de programació. Conté les regles, els agents, les *skills* i la documentació
-de treball que es fan servir per construir qualsevol projecte JavaFX amb el mateix mètode basat
-en tasques.
+aplicacions d'escriptori amb **JavaFX** (Gradle + JavaFX 21, amb nivell de llenguatge **Java 11**
+per defecte, obertes amb IntelliJ IDEA) amb OpenCode com a agent de programació. Conté les
+regles, els agents, les *skills* i la documentació de treball que es fan servir per construir
+qualsevol projecte JavaFX amb el mateix mètode basat en tasques.
 
 Quan s'acaba un projecte, el repositori es buida (o se'n crea un de nou a partir d'aquesta
 plantilla) i es torna a començar amb el projecte següent, amb les mateixes regles.
