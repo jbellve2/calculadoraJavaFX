@@ -15,6 +15,7 @@
 - The project builds and tests with the Gradle wrapper: `gradlew test` is the gate for every task; `gradlew run` starts the app.
 - The project compiles and runs on the **classpath**, never the module path: no `module-info.java` is created and JavaFX comes from the `org.openjfx.javafxplugin` plugin as dependencies.
 - No lambda expressions (`->`) in Java code: event handlers are wired in FXML through `onAction="#methodName"` attributes pointing at named controller methods, and loops are used instead of Stream-API chains.
+- The project runs on **Linux first** (then Windows): paths are built with `Path`/`Paths.get` and `File.separator` (no drive letters, no literal backslashes), text files keep LF endings through the `.gitattributes` at the repo root, and `gradlew` keeps its executable bit so `./gradlew test` works on Linux.
 - Every screen/form loads a stylesheet from `src/main/resources/styles/` by default (through the scene or root node `stylesheets` property); no inline `style="-…"` attributes or scattered `setStyle` calls.
 
 ## Project
@@ -25,9 +26,10 @@
 
 ```
 /                          ← repo root (one Gradle project)
+├── .gitattributes           ← LF line endings + binary markers (the project also runs on Linux)
 ├── build.gradle.kts       ← Java 11 language level, JavaFX 21 (JavaFX Gradle plugin), JUnit 5
 ├── settings.gradle.kts
-├── gradle/wrapper/…       ← committed Gradle wrapper
+├── gradle/wrapper/…       ← committed Gradle wrapper (`gradlew` keeps its executable bit)
 ├── src/main/java/         ← Main class, one controller per FXML, domain package
 ├── src/main/resources/fxml/     ← SceneBuilder-compatible screens
 ├── src/main/resources/styles/   ← CSS applied through the scene or root node

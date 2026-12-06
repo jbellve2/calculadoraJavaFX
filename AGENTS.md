@@ -30,10 +30,11 @@ These rules apply to every JavaFX project created with this environment:
 5. **Classpath, not module path.** No project creates a `module-info.java`: sources compile and run on the classpath (unnamed module) and JavaFX comes from the `org.openjfx.javafxplugin` plugin as dependencies. This keeps non-modular third-party libraries usable and avoids `--add-opens`/`--add-exports` clutter in code and tests.
 6. **No lambda expressions.** Java code contains no lambda expressions (`->`): event handlers are wired in FXML through `onAction="#methodName"` attributes pointing at named controller methods, and loops are used instead of Stream-API chains (which would need lambdas).
 7. **CSS by default.** Every screen/form loads a stylesheet from `src/main/resources/styles/` by default (through the scene or root node `stylesheets` property); inline `style="-…"` attributes and scattered `setStyle` calls are not used.
+8. **Linux first, Windows second.** Code, tests and scripts must run on Linux (the usual machine) as well as on Windows: paths are built with `Path`/`Paths.get` and `File.separator` (never drive letters or literal backslashes), file access goes through `Path`/`Files` rather than OS-specific shell calls, text files keep LF endings (`.gitattributes` at the repo root normalises them) and the `gradlew` script is committed with its executable bit so `./gradlew test` works on Linux.
 
 ## Agents
 
-Defined in `.agents/agents/` (`.opencode/` is a junction to `.agents/`; always write to `.agents/`).
+Defined in `.agents/agents/` (`.opencode/` is only a link to `.agents/` — a junction on Windows, a symlink on Linux — and may be missing altogether; always write to `.agents/`).
 
 - **orchestrator** (primary) — coordinates one task at a time: picks the first `[ready]` task in `PLAN.md`, delegates implementation to the programmer and validation to the reviewer, and marks the task done only when every acceptance criterion passes and `gradlew test` is green. It writes no code: the only file it edits is `PLAN.md`, and only its `## Tasks` section. It makes the commit itself.
 - **programmer** (subagent) — implements exactly one task with small, focused changes and reports the files it changed. Keeps domain logic in plain Java classes, separate from controllers and FXML. Never edits `PLAN.md` or `tasks/`.
@@ -48,7 +49,7 @@ Defined in `.agents/skills/`.
 
 ## Project structure
 
-- `settings.gradle.kts` / `build.gradle.kts` (repo root, Kotlin DSL) — Gradle build: Java 11 language level (the JDK may be newer, e.g. 21), JavaFX via the `org.openjfx.javafxplugin` plugin, `application` plugin for `gradlew run`, JUnit 5 for tests. The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed so the project builds without a system Gradle.
+- `settings.gradle.kts` / `build.gradle.kts` (repo root, Kotlin DSL) — Gradle build: Java 11 language level (the JDK may be newer, e.g. 21), JavaFX via the `org.openjfx.javafxplugin` plugin, `application` plugin for `gradlew run`, JUnit 5 for tests. The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed so the project builds without a system Gradle: `gradlew` keeps its executable bit and LF line endings (`.gitattributes` at the repo root enforces them), otherwise `./gradlew test` fails on Linux.
 - `src/main/java/` — Java sources, in packages: the `Main` class that loads the first FXML, one controller per FXML file, and a `domain` (or similar) package with the pure logic.
 - `src/main/resources/fxml/` — the `.fxml` files, one per screen, SceneBuilder-compatible.
 - `src/main/resources/styles/` — the `.css` files applied through the scene or root node `stylesheets` property; every screen loads a stylesheet by default (CSS is on by default, not an afterthought).
@@ -58,7 +59,7 @@ Defined in `.agents/skills/`.
 
 ## Validation
 
-- `gradlew test` (or `gradle test` if the wrapper is missing) is the gate for every task: a task is `[done]` only when the full test suite is green and every acceptance criterion passes.
+- `gradlew test` (or `gradle test` if the wrapper is missing) is the gate for every task: a task is `[done]` only when the full test suite is green and every acceptance criterion passes. On Linux the wrapper is called as `./gradlew test` (or `.\gradlew.bat test` on Windows) — the same command is used from a shell and from IntelliJ, so no task depends on one OS.
 - The programmer and the reviewer run `gradlew test` after each change; nobody runs `gradlew run` (the GUI never opens in an automated run).
 - Unit tests live in `src/test/java/` (`JUnit 5`, `org.junit.jupiter`). They test the domain package directly; no test may need a display or touch real `data/` files.
 - No test may modify the real files under `data/`.

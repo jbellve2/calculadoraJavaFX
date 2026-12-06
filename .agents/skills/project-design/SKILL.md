@@ -24,7 +24,7 @@ The screens must look like a finished product, not a prototype. Follow every rul
 
 - All styles live in `.css` files under `src/main/resources/styles/`. No `setStyle("…")` calls scattered in controllers and no inline `style` attributes in FXML beyond what SceneBuilder itself writes.
 - Colors, spacing and radii are defined once as `.root` style-class variables in the main stylesheet and reused from there.
-- One single font family: `System` (the platform default), base size 13px or more.
+- One single font family: `System` (the platform default — it resolves to a different face on Linux than on Windows, so never size a control to fit an exact string width), base size 13px or more.
 - Content is centered with a sensible maximum width; blocks are cards: white background, soft border, rounded corners, sitting on a light-gray background (`-fx-background-color` on the wrapper `Pane`).
 
 ## Tables

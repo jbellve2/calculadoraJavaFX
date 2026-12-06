@@ -1,0 +1,19 @@
+# Line endings are normalised to LF in the repository and in the working tree:
+# the environment is used mainly on Linux, where a CRLF script breaks (`bad interpreter`).
+* text=auto eol=lf
+
+# The Gradle wrapper scripts: the Unix launcher must stay LF, the Windows one CRLF.
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+*.sh text eol=lf
+
+# Binary files: never diffed or merged as text.
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.pdf binary

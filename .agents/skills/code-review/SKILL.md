@@ -19,6 +19,7 @@ Review only the files changed by the task under review. Prefer small, targeted f
 8. **Design rules.** The screen follows the `project-design` skill: real layout containers, styles only in `src/main/resources/styles/` (every screen loads a stylesheet by default — an unstyled form or an inline `style="-…"` attribute is a defect), badges with text plus color, labels on form controls, compact tables, keyboard traversal and default/cancel buttons.
 9. **Tests.** Unit tests use JUnit 5 (`org.junit.jupiter`) and test the domain package directly. No test needs a display, and no test may modify the real files under `data/` (a test that needs data copies it to a temporary directory first).
 10. **Simple, readable code.** Clear names, no dead code, no `System.out.println` left behind, no speculative abstractions.
+11. **Portability (Linux first, Windows second).** Paths are built with `Path`/`Paths.get` and `File.separator` — a drive letter, a literal backslash or a `cmd`/PowerShell-only command is a defect, because the same code and tests must run on Linux. Text files keep LF endings (`.gitattributes` normalises them) and the `gradlew` launcher keeps its executable bit, so `./gradlew test` still works there.
 
 ## Reporting
 
