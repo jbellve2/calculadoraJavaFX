@@ -1,6 +1,6 @@
 # AGENTS.md — OpenCode harness for this repository
 
-This file documents the OpenCode harness of the Lliuraments project: how tasks are tracked, which agents and skills exist, where the code lives and how changes are validated.
+This file documents the OpenCode harness: how tasks are tracked, which agents and skills exist, where the code lives and how changes are validated. It is a **generic environment for building JavaFX desktop projects**. Each project built here is a Gradle + JavaFX project opened with IntelliJ IDEA (Community or Ultimate).
 
 ## Task workflow
 
@@ -8,40 +8,58 @@ The task workflow described in this section runs **only** when the user runs the
 
 - Tasks are Markdown files in `tasks/`, one file per task, with its acceptance criteria.
 - The `## Tasks` section of `PLAN.md` is the single source of truth for task order and status. Statuses: `N:[backlog]`, `N:[ready]`, `N:[in progress]`, `N:[in review]` and `N:[done]`.
-- `/next-task` (defined in `.agents/commands/next-task.md`) picks the highest-priority `[ready]` task (lowest N), implements that one task only, validates its acceptance criteria, marks it `[done]` only when every criterion passes, and makes one commit (`TXX: <title>`). One task per run; never start a second one.
+- `/next-task` (defined in `.agents/commands/next-task.md`) picks the highest-priority `[ready]` task (lowest N), implements that one task only, validates its acceptance criteria, marks it `[done]` only when every criterion passes and `gradlew test` is green, and makes one commit (`TXX: <title>`). One task per run; never start a second one.
+
+## JavaFX project rules (fixed)
+
+These rules apply to every JavaFX project created with this environment:
+
+1. **SceneBuilder compatibility.** Every `.fxml` file must stay openable and editable in SceneBuilder:
+   - one FXML file per screen/dialog, loaded through `FXMLLoader` with a matching controller;
+   - the root element declares `fx:controller` pointing at the controller class;
+   - every bound control uses `fx:id` **and** a matching `@FXML` field in the controller (never `findViewById`-style lookups);
+   - only standard JavaFX controls and layouts (or libraries already declared in `build.gradle`); no hand-built markup tricks that SceneBuilder cannot round-trip.
+2. **Controller sections.** Every controller class is organised in exactly three commented sections, in this order:
+   - `// ===== FXML COMPONENTS =====` — the `@FXML`-annotated fields bound to the FXML file (`fx:id` references);
+   - `// ===== GLOBAL VARIABLES =====` — all `static` global variables used by the project (constants, shared state);
+   - `// ===== METHODS =====` — every other method: `@FXML` event handlers first, then public helpers, then private helpers.
+   No fields or methods outside these three sections.
+3. **Domain logic stays out of controllers.** Pure business logic (calculations, validation, persistence) lives in plain Java classes in their own package, free of JavaFX imports, so it can be unit-tested without a display.
 
 ## Agents
 
-Defined in `.agents/agents/` (`.opencode/` is a symlink to `.agents/`; always write to `.agents/`).
+Defined in `.agents/agents/` (`.opencode/` is a junction to `.agents/`; always write to `.agents/`).
 
-- **orchestrator** (primary) — coordinates one task at a time: picks the first `[ready]` task in `PLAN.md`, delegates implementation to the programmer and validation to the reviewer, and marks the task done only when every acceptance criterion passes and `npm test` is green. It writes no code: the only file it edits is `PLAN.md`, and only its `## Tasks` section. It makes the commit itself.
-- **programmer** (subagent) — implements exactly one task with small, dependency-free changes and reports the files it changed. Keeps pure domain logic in `webs/lliuraments.js`, separate from DOM code and from the server. Never edits `PLAN.md` or `tasks/`.
-- **reviewer** (subagent) — reviews the files changed by one task, checks every acceptance criterion, runs `npm test` (all tests, not only the new ones) and pastes its output in the report, and checks for regressions and basic accessibility. Never edits files and never runs `npm start`. Ends with a `PASS` or `FAIL` verdict.
+- **orchestrator** (primary) — coordinates one task at a time: picks the first `[ready]` task in `PLAN.md`, delegates implementation to the programmer and validation to the reviewer, and marks the task done only when every acceptance criterion passes and `gradlew test` is green. It writes no code: the only file it edits is `PLAN.md`, and only its `## Tasks` section. It makes the commit itself.
+- **programmer** (subagent) — implements exactly one task with small, focused changes and reports the files it changed. Keeps domain logic in plain Java classes, separate from controllers and FXML. Never edits `PLAN.md` or `tasks/`.
+- **reviewer** (subagent) — reviews the files changed by one task, checks every acceptance criterion, runs `gradlew test` (all tests, not only the new ones) and pastes its output in the report, and checks for regressions and basic accessibility. Never edits files and never launches the app. Ends with a `PASS` or `FAIL` verdict.
 
 ## Skills
 
 Defined in `.agents/skills/`.
 
-- **project-design** — design rules for the pages (structure, styles, tables, density, mobile layout, accessibility) so they look like a finished product. The programmer loads it when a task involves HTML or CSS.
-- **code-review** — the review checklist the reviewer follows, in order: acceptance criteria, no regressions, data through the API only, server boundaries, `textContent` only, design rules, tests, simplicity.
+- **project-design** — design rules for JavaFX screens (FXML structure, layout choice, tables, spacing, focus traversal, accessibility) so screens look like a finished product. The programmer loads it when a task involves FXML or CSS.
+- **code-review** — the review checklist the reviewer follows, in order: acceptance criteria, no regressions, SceneBuilder compatibility, controller sections, domain logic separation, tests, simplicity.
 
 ## Project structure
 
-- `server.js` (repo root) — the HTTP server, Node built-in modules only (`node:http`, `node:fs`, `node:path`, …), no dependencies. Serves the static files in `webs/` and a JSON API under `/api`.
-- `webs/` — the whole web app: `index.html` (the single page), `styles.css` (all styles), `main.js` (DOM code) and `lliuraments.js` (pure domain logic, shared by page, server and tests). No web files at the repo root.
-- `data/lliuraments.json` — the data file, read and written only through the server API.
-- `tests/` — `lliuraments.test.mjs` (domain unit tests) and `api.test.mjs` (HTTP tests).
-- The app starts with `npm start` and opens at http://localhost:3000.
+- `settings.gradle` / `build.gradle` (repo root) — Gradle build: Java 21, JavaFX via the `org.openjfx.javafxplugin` plugin, `application` plugin for `gradlew run`, JUnit 5 for tests. The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed so the project builds without a system Gradle.
+- `src/main/java/` — Java sources, in packages: the `Main` class that loads the first FXML, one controller per FXML file, and a `domain` (or similar) package with the pure logic.
+- `src/main/resources/fxml/` — the `.fxml` files, one per screen, SceneBuilder-compatible.
+- `src/main/resources/styles/` — the `.css` files applied through the scene or root node `stylesheets` property.
+- `src/test/java/` — JUnit 5 unit tests for the domain package (JavaFX-independent code only).
+- `data/` — optional data files (e.g. JSON) read and written only through the persistence classes, never embedded in code.
+- `tasks/` — one Markdown file per task, with its acceptance criteria.
 
 ## Validation
 
-- `npm test` runs `node --test` (see `package.json`). It is the gate for every task: a task is `[done]` only when `npm test` is green and every acceptance criterion passes.
-- The programmer and the reviewer run `npm test` after each change; nobody runs `npm start` (it never exits).
-- Domain unit tests live in `tests/lliuraments.test.mjs` (`node:test` + `node:assert`). API tests live in `tests/api.test.mjs`: they start `createServer` on port 0 with a temporary copy of the data file, call it with `fetch` and close the server when done.
-- No test may modify the real `data/lliuraments.json`.
+- `gradlew test` (or `gradle test` if the wrapper is missing) is the gate for every task: a task is `[done]` only when the full test suite is green and every acceptance criterion passes.
+- The programmer and the reviewer run `gradlew test` after each change; nobody runs `gradlew run` (the GUI never opens in an automated run).
+- Unit tests live in `src/test/java/` (`JUnit 5`, `org.junit.jupiter`). They test the domain package directly; no test may need a display or touch real `data/` files.
+- No test may modify the real files under `data/`.
 
 ## Language
 
-- The harness itself (agents, commands, skills and this AGENTS.md), all code and comments, file and function names, JSON keys, `PLAN.md`, the task files and commit messages are always written in **English**, even when the user writes in Catalan.
-- The only Catalan content is the text the user sees on the web (UI copy, labels, messages) and `README.md`.
+- The harness itself (agents, commands, skills and this AGENTS.md), all code and comments — including the three controller section headers — and all file and class names, `PLAN.md`, the task files and commit messages are always written in **English**, even when the user writes in Catalan.
+- The only Catalan content is the text the user sees on screen (UI copy, labels, messages) and `README.md`.
 - Answers to the user are written in the user's own language.

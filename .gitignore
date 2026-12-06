@@ -4,5 +4,15 @@ keys.env
 node_modules/
 .DS_Store
 
+# Java / Gradle / IntelliJ
+build/
+.gradle/
+out/
+target/
+*.class
+*.iml
+.idea/
+.vscode/
+
 # Windows junction to .agents/ — a duplicate view, never a second copy
 .opencode/

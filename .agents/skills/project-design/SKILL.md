@@ -1,77 +1,64 @@
 ---
 name: project-design
-description: Design rules for the app's pages, which must look like a finished product, not a prototype. Use when writing or changing HTML or CSS for any page, and when reviewing page markup or styles.
+description: Design rules for JavaFX screens (FXML and CSS), which must look like a finished product, not a prototype. Use when writing or changing FXML or CSS for any screen, and when reviewing screen markup or styles.
 ---
 
-# Page design
+# Screen design
 
-The pages must look like a finished product, not a prototype. Follow every rule below.
+The screens must look like a finished product, not a prototype. Follow every rule below.
+
+## SceneBuilder compatibility (hard rule)
+
+- Every `.fxml` file must open and save again in SceneBuilder without loss: one FXML file per screen or dialog, standard JavaFX controls and layouts only (anything else must already be a dependency in `build.gradle`), and an `fx:controller` attribute on the root element pointing at the controller class.
+- Every control referenced from code carries an `fx:id` **and** a matching `@FXML` field. No node lookups by id at runtime.
+- Fixed positions (`AnchorPane` with explicit `layoutX/Y`) are allowed only for single fixed-size dialogs; every resizable screen uses real layout containers.
 
 ## Structure
 
-- Semantic HTML: a `header` with the app name in an `h1`, a `main`, one `section` with its own `h2` per block, and a `footer`.
-- The `html` element carries `lang="ca"`.
-- The `head` contains `meta charset`, `meta viewport` and a descriptive `title`.
+- One FXML file per screen or dialog, with a controller class of the same name (`Main.fxml` ↔ `MainController.java`).
+- The window title, menu and toolbar (when the screen has them) are part of the FXML, not assembled in code.
+- Each screen has a clear visual hierarchy: a title or `Label` with `styleClass="h1"`-style emphasis at the top, grouped `TitledPane` or `GridPane` sections below, and action buttons at the bottom or top-right.
 
 ## Styles
 
-- All styles live in `webs/styles.css`. No `style` attributes in the HTML and no styles set from JavaScript.
-- Colors, spacing and radii are defined once as CSS custom properties in `:root` and reused from there.
-- One single font family: the system font stack. Base font size of 16px or more.
-- Content is centered with a maximum width of 1280px. Every block is a card: white background, soft border, rounded corners, sitting on a light-gray page background.
+- All styles live in `.css` files under `src/main/resources/styles/`. No `setStyle("…")` calls scattered in controllers and no inline `style` attributes in FXML beyond what SceneBuilder itself writes.
+- Colors, spacing and radii are defined once as `.root` style-class variables in the main stylesheet and reused from there.
+- One single font family: `System` (the platform default), base size 13px or more.
+- Content is centered with a sensible maximum width; blocks are cards: white background, soft border, rounded corners, sitting on a light-gray background (`-fx-background-color` on the wrapper `Pane`).
 
 ## Tables
 
-- Header cells use `th` with `scope="col"`. The name of each row is a `th` with `scope="row"`.
-- Rows are separated by a thin line; cells have enough padding.
-- Every data cell carries a `data-label` attribute with its column title, used on mobile.
+- Use `TableView` with typed columns and a `Callback` cell factory; never a `GridPane` faking a grid.
+- Row height stays compact (one line of content per row); column widths use `CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN` or explicit prefWidth, never a horizontal scrollbar on a 1280px window.
+- The first column (the name column) stays visible when scrolling horizontally (`TableView.setColumnResizePolicy` + a frozen column when available, or a duplicated leading label column).
 
 ## States
 
-- States are shown as badges: text plus a soft background color — green for Lliurat, amber for Tard, gray for Pendent.
+- States are shown as badges: a `Label` with a `styleClass` per state — green for done, amber for late, gray for pending.
 - Color is never the only cue: the text is always there.
 
-## Density (from 700px wide up)
+## Density
 
-- The main table is the centerpiece of the page and must be compact.
-- Each row is a single line of content and never taller than 56px. Inside a cell, the state and the date sit side by side, never stacked, and the date is small text.
-- Actions (Edita, Esborra) are small text-only buttons with no background and no border. On a student row they sit next to the name, on the same line.
-- A practice header is narrow: the column has `max-width: 200px`, its title may take two lines (`white-space: normal`) and below it, on one line of small text, come the date, the days and the actions.
-- The student-name column is never wider than 280px.
-- With three practices and the summary columns, the whole table must fit in a 1280px window without horizontal scrolling.
-- The first column stays fixed (`position: sticky`) when the table scrolls horizontally.
+- The main table is the centerpiece of the screen and must be compact: cell padding small, single-line rows, never taller than 40px per row.
+- Row actions (Edit, Delete) are small `Button` nodes with `styleClass="flat"` (text-only, no background, no border) sitting beside the row content, not stacked below it.
+- A header cell is narrow: column titles may wrap to two lines; the date, the days and the actions sit on one line of small text below the title.
 
-## Page order
+## Focus and keyboard
 
-- The table comes first; forms for adding items come last, at the bottom of the page.
-
-## Controls
-
-- Everything clickable is a `button` element with visible text.
-- Every form field has its own `label`.
-- Delete buttons are visually distinct from the other buttons.
-- Every action gives visible feedback: the table updates and, on failure, an error message appears.
+- Every interactive control is reachable with `Tab`: set `nextFocus` explicitly when the natural traversal order does not match the visual order.
+- `Enter` triggers the screen's default action (`Button.setDefaultButton`), `Escape` cancels dialogs (`Button.setCancelButton`).
+- Delete actions ask for confirmation with a `Alert`/`Dialog` before acting, and are visually distinct from the other buttons (red text or `styleClass="danger"`).
 
 ## Accessibility
 
-- AA text contrast, visible focus on interactive elements, and nothing that depends on the mouse alone.
-
-## Mobile (below 700px wide)
-
-- Inside a `@media (max-width: 699px)` query, and with CSS only — no HTML changes — the main table stops being a grid and becomes one card per student.
-- `table`, `tbody`, rows and cells become `display: block`.
-- Each `tbody` row is a card with a border, a radius and a margin.
-- The name cell takes the full width at the top of the card, with the full name readable (never truncated or hidden) and its actions below it or beside it; it is not sticky here.
-- Each data cell is one line of the card: the column title on the left, via `data-label` with `::before` and `content: attr(data-label)`, and the cell content on the right.
-- The label takes at least half the line width and never breaks mid-word (no `word-break: break-all`).
-- The table header is still visible: each practice `th` is a block with its title, date and actions stacked vertically, before the cards. The other header `th` elements — the corner one and the summary columns — are hidden; on mobile only the practice ones show.
-- The footer row shows as one more card.
-- The page never scrolls horizontally at any width from 360px up: no element is wider than the viewport.
-
-## Responsive
-
-- The page must look right from 360px wide up to desktop.
+- AA text contrast against the card background.
+- Every `TextField`/`DatePicker`/`ComboBox` has a `Label` with `labelFor` pointing at it, or an `accessibleText` property.
+- Nothing that depends on the mouse alone: context menus and shortcuts are nice, keyboard-only operation is required.
 
 ## Messages
 
-- While data loads, when it cannot be loaded or saved, and when a list is empty, the page shows a clear message in Catalan.
+- While data loads, when it cannot be loaded or saved, and when a list is empty, the screen shows a clear message in Catalan (a `Label` or an `Alert`), never a blank area or a silent failure.
+
+## Window sizing
+
+- The main window must look right from 1024×768 up (a classroom projector and a laptop): set `minWidth`/`minHeight` on the `Scene` and let the content grow, never a fixed `prefWidth`/`prefHeight` that clips content on small screens.

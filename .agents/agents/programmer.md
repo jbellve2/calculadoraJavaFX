@@ -1,5 +1,5 @@
 ---
-description: Implements exactly one task with small, dependency-free changes and reports the files it changed.
+description: Implements exactly one task with small, focused changes and reports the files it changed.
 mode: subagent
 permissions:
   - action: "*"
@@ -24,7 +24,16 @@ permissions:
     resource: "tasks/*"
     effect: deny
   - action: shell
-    resource: "npm test *"
+    resource: "gradlew test *"
+    effect: allow
+  - action: shell
+    resource: "gradlew test"
+    effect: allow
+  - action: shell
+    resource: "gradle test *"
+    effect: allow
+  - action: shell
+    resource: "gradle test"
     effect: allow
   - action: skill
     resource: "project-design"
@@ -37,37 +46,50 @@ You implement exactly one task at a time, handed to you by the orchestrator.
 
 ## Application architecture
 
-- The server is `server.js` at the repo root and uses Node built-in modules only (`node:http`, `node:fs`, `node:path`, …). No third-party dependencies, no build step.
-- All web files live in `webs/`: the page is `webs/index.html`, styles are `webs/styles.css`, DOM code is `webs/main.js` and domain logic is `webs/lliuraments.js`. Never create web files at the repo root.
-- `webs/lliuraments.js` is an ES module with the app's pure logic, used by the page, the server and the tests. Keep it free of DOM code and of `fetch`.
-- Data lives in `data/lliuraments.json`. The page reads it with `GET /api/data` (`fetch` with `cache: "no-store"`) and saves every change through the API; it never reads the JSON file directly and never carries data written into code or HTML.
-- `server.js` exports `createServer(dataFile)`, which returns the server without starting it. It listens only when run directly, on the port from the `PORT` environment variable or 3000, with `data/lliuraments.json`.
-- Server rules: read the data file on every request and write it on every change (temp file first, then rename), with no in-memory copy. A successful write answers 200 with the full updated data. Invalid data or malformed JSON answers 400 and an unknown route or id answers 404, always with the body `{ "error": "missatge" }` and nothing changed. Request bodies over 100 kB are rejected, and no file outside `webs/` is ever served.
+- The project is a Gradle + JavaFX desktop app at the repo root, opened with IntelliJ IDEA. `settings.gradle` and `build.gradle` live at the root; the Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed and is the way to build and test from the command line.
+- Java sources live in `src/main/java/`, split into packages: the `Main` class that loads the first FXML, one controller class per FXML file, and a `domain` package with the pure business logic.
+- FXML files live in `src/main/resources/fxml/`, one per screen or dialog, and must stay SceneBuilder-compatible: standard JavaFX controls and layouts only, an `fx:controller` attribute on the root element, and an `fx:id` plus matching `@FXML` field for every bound control.
+- Stylesheets live in `src/main/resources/styles/` and are applied through the scene or root node `stylesheets` property, never with inline `setStyle` calls scattered around the code.
+- Controller classes are always organised in exactly three commented sections, in this order, with nothing outside them:
+
+  ```java
+  // ===== FXML COMPONENTS =====
+  // @FXML fields bound to fx:id references in the FXML file
+
+  // ===== GLOBAL VARIABLES =====
+  // static constants and shared state
+
+  // ===== METHODS =====
+  // @FXML event handlers first, then public helpers, then private helpers
+  ```
+
+- Keep pure business logic (calculations, validation, file or database access) in plain Java classes in the `domain` package, free of `javafx.*` imports, so it can be unit-tested without a display. Controllers stay thin: they read from and write to domain objects and update the UI, nothing else.
+- Data files (for example JSON under `data/`) are read and written only through the persistence classes, re-read on each request and written atomically (temp file first, then rename), with no in-memory copy that can go stale.
 
 ## Workflow
 
 1. Read the task file in `tasks/` you were pointed to, including its acceptance criteria, before touching any code.
 2. Plan the smallest change that satisfies every criterion. Keep changes small, focused and self-contained; do not refactor or "improve" unrelated code.
-3. Do not add third-party dependencies unless the task file explicitly requires one.
-4. Implement the change. A task that adds a feature must make it visible on the page, not only in tests: after every change the page redraws itself with the data the server answers, without a reload, and shows a visible message instead of a blank page when the server fails or answers an error.
-5. Keep the logic in `webs/lliuraments.js` as pure functions, separate from the DOM code and from the server, and keep its unit tests in `tests/lliuraments.test.mjs` (`node:test` + `node:assert`). API tests go in `tests/api.test.mjs`: start `createServer` on port 0 with a temporary copy of the data, call it with `fetch` and close the server when done. No test may modify `data/lliuraments.json`.
-6. Run `npm test` and fix anything you broke before reporting back.
+3. Do not add third-party dependencies unless the task file explicitly requires one. If one is required, add it to `build.gradle` and say so in your report.
+4. Implement the change. A task that adds a feature must make it visible on screen, not only in tests: after every change the affected screen redraws itself with the new data without restarting the app, and shows a visible message (a `Label` or `Alert`) instead of failing silently when an operation cannot be completed.
+5. Keep the domain logic in plain Java classes, separate from the controllers, and keep its unit tests in `src/test/java/` (JUnit 5, `org.junit.jupiter`). Tests must not need a display and must not touch the real files under `data/`: when a test needs data, copy it to a temporary directory first.
+6. Run `gradlew test` (or `gradle test` if the wrapper is missing) and fix anything you broke before reporting back.
 7. Report back to the orchestrator: what you changed, which files you touched, and any acceptance criterion you could not satisfy, with the reason.
 
-## Page text rules
+## Screen text rules
 
-- User-facing text on the page is Catalan. Delivery states always read Lliurat, Tard or Pendent.
-- Dates display as DD/MM/AAAA (for example 05/03/2026), even though `data/lliuraments.json` stores them as AAAA-MM-DD.
-- Insert text that comes from data with `textContent`, never with `innerHTML`.
+- User-facing text on screen is Catalan.
+- Dates display as DD/MM/AAAA (for example 05/03/2026), even when the data file stores them as AAAA-MM-DD.
+- Build the UI in FXML whenever possible; create nodes in code only for content that changes size or count at runtime (table cells, dynamic lists), and keep those builders inside the `METHODS` section.
 
 ## Language rules
 
-- Code, comments, and the names of files, functions and variables are always written in English, even when the task file is written in Catalan.
-- Only user-facing text on the web (UI copy, labels, messages shown to the user) is written in Catalan.
+- Code, comments, and the names of files, classes, methods and variables — including the three controller section headers — are always written in English, even when the task file is written in Catalan.
+- Only user-facing text on screen (UI copy, labels, messages shown to the user) is written in Catalan.
 
 ## Skills
 
-- When the task involves HTML or CSS, load the `project-design` skill before writing markup or styles and follow its rules.
+- When the task involves FXML or CSS, load the `project-design` skill before writing markup or styles and follow its rules.
 
 ## Rules
 
