@@ -146,6 +146,7 @@ A desktop calculator that imitates the classic Casio MS-80VER II desk calculator
 3. [done] T03 — Memory register + currency converter + persistence — tasks/T03-memory-currency.md (Depends on: T02)
    Resolved: the `gradlew test` gate was executed after `*gradlew*` shell permission was granted — full suite green (47/47, BUILD SUCCESSFUL), confirmed twice (programmer fix run + reviewer re-review).
 4. [done] T04 — FXML irregular key-grid layout — tasks/T04-fxml-grid-layout.md (Depends on: T01)
+   Resolved after the user checked a real MS-80VER II photo: the `3` key sits to the right of `2`, not under it, and `=` belongs beside `0` in the last row. Final layout: row 2 `÷ 4 5 6` (cell (0,2) empty), row 3 `× - 1 2 3` with `+` spanning col 4 rows 3-4, row 4 `= 0 00 .` with `+`'s bottom half in col 4. Full suite green (47/47, BUILD SUCCESSFUL) and reviewer PASS on all criteria. NOTE: `tasks/T04-fxml-grid-layout.md` still shows the old cell map — editing `tasks/` is permission-denied for agents; the file needs a manual edit to match the FXML.
 5. [ready] T05 — Retro-metal CSS (case, LCD, keys) — tasks/T05-retro-metal-css.md (Depends on: T04)
 6. [backlog] T06 — Controller wiring + physical keyboard — tasks/T06-controller-keyboard.md (Depends on: T02, T03, T04, T05)
 

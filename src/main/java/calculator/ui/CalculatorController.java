@@ -26,8 +26,9 @@ import javafx.scene.layout.VBox;
  * over the children list of each container and only looks at position for the arrow keys,
  * and Labels and separators are not focus traversable, so the chain runs through the
  * buttons: the top function row, then the memory and edit row, then the body rows one
- * after another with the digits of each row before that row's operators, which reaches
- * "=" right after the "-" and "+" keys.
+ * after another (4 5 6 and the division key, then the 1 2 3 digits with the multiply and
+ * minus keys before them and the plus key after 3, then equals, 0, 00 and dot), which
+ * reaches "=" right after the minus and plus keys.
  */
 public class CalculatorController {
 
@@ -137,7 +138,8 @@ public class CalculatorController {
     @FXML
     private Button BTNine;
 
-    /** The equals key (=), in the first cell of row 2 of the body grid. */
+    /** The equals key (=), in the first cell of the last row of the body grid,
+     *  beside the 0 key (column 0) and with the plus key's lower half in column 4. */
     @FXML
     private Button BTEquals;
 
