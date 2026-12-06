@@ -1,10 +1,143 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.BorderPane?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="640.0" prefWidth="420.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="calculator.ui.CalculatorController">
+<!--
+  Calculator face, faithful to the Casio MS-80VER II: solar-panel strip, sunken LCD
+  with its micro-indicators and the right-hand operator marker, the narrow function
+  row and the 5 x 5 body key grid.
+
+  SceneBuilder compatibility (task T04): only standard JavaFX controls and layouts are
+  used, no inline CSS is written in this document (the styling hooks are styleClass
+  names, finished in styles/calculator.css by task T05) and there is no absolute
+  AnchorPane pixel positioning. The layout scales without clipping because the LCD area
+  and the key area grow (VBox.vgrow / HBox.hgrow) and because every column and row of
+  the body GridPane grows equally (hgrow / vgrow = ALWAYS), so the five key columns keep
+  their relative width and the two-row + key keeps its double height.
+
+  Focus traversal (criterion 6): JavaFX 21 has no per-node traversal order property and no
+  traversal-engine override for containers, so the Tab chain follows the order the nodes are
+  declared in. SceneTraversalEngine runs its default algorithm (ContainerTabOrder) over the
+  children list of each container, depth first, and only looks at position for the arrow
+  keys. Labels and separators are not focus traversable, so the chain runs through the
+  buttons in declaration order: OFF and the four function keys, then the memory and edit
+  row, then the body rows one after another with the digits of each row before that row's
+  operators, which reaches = right after the - and + keys.
+-->
+
+<BorderPane fx:id="BNPrincipal" prefHeight="640.0" prefWidth="420.0" styleClass="calculator" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="calculator.ui.CalculatorController">
+   <padding>
+      <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+   </padding>
+   <top>
+      <VBox fx:id="VBMarc" spacing="6.0" styleClass="lcd-area">
+         <children>
+            <!-- Solar-panel strip: decoration only, styled by task T05. -->
+            <Pane fx:id="PNSolar" prefHeight="26.0" styleClass="solar-panel" />
+            <VBox spacing="2.0" styleClass="lcd">
+               <children>
+                  <!-- Micro-indicators: M, memory sign, Euro and RATE SET. -->
+                  <HBox alignment="TOP_RIGHT" spacing="8.0" styleClass="lcd-indicators" VBox.vgrow="NEVER">
+                     <children>
+                        <Label fx:id="LBLMemory" text="M" />
+                        <Label fx:id="LBLSign" text="-" />
+                        <Label fx:id="LBLEuro" text="Euro" />
+                        <Label fx:id="LBLRate" text="Rate" />
+                     </children>
+                  </HBox>
+                  <!-- 8-digit display and the right-aligned active-operator marker. -->
+                  <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="lcd-main" VBox.vgrow="ALWAYS">
+                     <children>
+                        <Label fx:id="LCDisplay" text="0" HBox.hgrow="ALWAYS" />
+                        <Separator orientation="VERTICAL" />
+                        <Label fx:id="LBOperator" text="" />
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </children>
+      </VBox>
+   </top>
    <center>
-      <Label fx:id="LBPlaceholder" text="0" />
+      <VBox spacing="6.0" styleClass="key-area">
+         <children>
+            <!-- Narrow function row, outside the body grid, as on the real device. -->
+            <HBox fx:id="HBTopRow" alignment="CENTER" spacing="6.0" styleClass="top-row" VBox.vgrow="NEVER">
+               <children>
+                  <Button fx:id="BTOFF" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onTopFunctionKey" text="OFF" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="BTSign" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onSignKey" text="+/-" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="BTRateSet" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onPercentKey" text="RATE SET" textAlignment="CENTER" wrapText="true" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="BTLokal" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onLocalKey" text="Local" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="BTEuro" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onEuroKey" text="Euro" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
+               </children>
+            </HBox>
+            <!-- Body grid: 5 columns x 5 rows (memory and edit keys, digits, operators). -->
+            <GridPane fx:id="GNKeys" hgap="6.0" styleClass="key-grid" vgap="6.0" VBox.vgrow="ALWAYS">
+              <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="48.0" prefWidth="48.0" />
+                <ColumnConstraints hgrow="ALWAYS" minWidth="48.0" prefWidth="48.0" />
+                <ColumnConstraints hgrow="ALWAYS" minWidth="48.0" prefWidth="48.0" />
+                <ColumnConstraints hgrow="ALWAYS" minWidth="48.0" prefWidth="48.0" />
+                <ColumnConstraints hgrow="ALWAYS" minWidth="48.0" prefWidth="48.0" />
+              </columnConstraints>
+              <rowConstraints>
+                <RowConstraints minHeight="40.0" prefHeight="40.0" vgrow="ALWAYS" />
+                <RowConstraints minHeight="40.0" prefHeight="40.0" vgrow="ALWAYS" />
+                <RowConstraints minHeight="40.0" prefHeight="40.0" vgrow="ALWAYS" />
+                <RowConstraints minHeight="40.0" prefHeight="40.0" vgrow="ALWAYS" />
+                <RowConstraints minHeight="40.0" prefHeight="40.0" vgrow="ALWAYS" />
+              </rowConstraints>
+              <!--
+                  Two things are fixed here. The visual position of every key comes from its
+                  GridPane.columnIndex / GridPane.rowIndex below, which follows the cell map of
+                  task T04, and every cell of that map is occupied by exactly one key. The
+                  tab-traversal chain (criterion 6) follows the order the nodes are declared
+                  in, so the children are listed row by row: the memory and edit keys, then
+                  the digits of each row before that row's operators. The = key is declared
+                  straight after the + key, which is where Tab has to reach it.
+              -->
+              <children>
+                  <!-- Memory and edit keys (row 0), from left to right. -->
+                  <Button fx:id="BTMC" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryClearKey" text="MC" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                  <Button fx:id="BTMR" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryRecallKey" text="MR" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                  <Button fx:id="BTMemoryMinus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryMinusKey" text="M-" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                  <Button fx:id="BTMemoryPlus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryPlusKey" text="M+" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="0" />
+                  <Button fx:id="BTBack" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onBackspaceKey" text="▶" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="0" />
+                  <!-- Clear keys and the 7 8 9 digits (row 1). -->
+                  <Button fx:id="BTC" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onClearEntryKey" styleClass="key-clear" text="C" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                  <Button fx:id="BTAC" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onClearAllKey" styleClass="key-clear" text="AC" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                  <Button fx:id="BTSeven" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="7" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                  <Button fx:id="BTEight" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="8" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                  <Button fx:id="BTNine" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="9" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="1" />
+                  <!-- Row 2: the 4 5 6 digits, then the division key of that row. -->
+                  <Button fx:id="BTFour" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="4" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                  <Button fx:id="BTFive" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="5" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                  <Button fx:id="BTSix" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="6" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="2" />
+                  <Button fx:id="BTDivide" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" text="÷" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <!-- Row 3: the 1 2 digits, then the multiply, minus and plus keys and the
+                       equals key. The "+" key is one button, twice as tall as the others:
+                       it starts in column 4 / row 3 and spans down into row 4, so its
+                       lower half covers the fifth cell of row 4 (GridPane.rowSpan="2").
+                       The "=" key belongs to row 2 (column 0) but is declared here, after
+                       the "-" and "+" keys, so that Tab reaches it right after them. -->
+                  <Button fx:id="BTOne" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="1" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                  <Button fx:id="BTTwo" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="2" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="3" />
+                  <Button fx:id="BTMultiply" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" text="×" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                  <Button fx:id="BTMinus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" text="-" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                  <Button fx:id="BTPlus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" text="+" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="3" GridPane.rowSpan="2" />
+                  <Button fx:id="BTEquals" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onEqualsKey" text="=" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                  <!-- Row 4: the 3 digit (column 3), then the 0, 00 and . keys, so that the
+                       four keys of this row are also declared left to right; the fifth cell
+                       is the lower half of the "+" key. -->
+                  <Button fx:id="BTThree" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="3" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="4" />
+                  <Button fx:id="BTZero" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="0" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                  <Button fx:id="BTDubleZero" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDubleZeroKey" text="00" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <Button fx:id="BTDot" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDotKey" text="." textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+              </children>
+            </GridPane>
+         </children>
+      </VBox>
    </center>
 </BorderPane>

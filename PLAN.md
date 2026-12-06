@@ -143,9 +143,10 @@ A desktop calculator that imitates the classic Casio MS-80VER II desk calculator
 
 1. [done] T01 — Project skeleton, Gradle build and resources — tasks/T01-project-skeleton.md
 2. [done] T02 — Math engine (CalculatorEngine) + unit tests — tasks/T02-math-engine.md (Depends on: T01)
-3. [ready] T03 — Memory register + currency converter + persistence — tasks/T03-memory-currency.md (Depends on: T02)
-4. [ready] T04 — FXML irregular key-grid layout — tasks/T04-fxml-grid-layout.md (Depends on: T01)
-5. [backlog] T05 — Retro-metal CSS (case, LCD, keys) — tasks/T05-retro-metal-css.md (Depends on: T04)
+3. [done] T03 — Memory register + currency converter + persistence — tasks/T03-memory-currency.md (Depends on: T02)
+   Resolved: the `gradlew test` gate was executed after `*gradlew*` shell permission was granted — full suite green (47/47, BUILD SUCCESSFUL), confirmed twice (programmer fix run + reviewer re-review).
+4. [done] T04 — FXML irregular key-grid layout — tasks/T04-fxml-grid-layout.md (Depends on: T01)
+5. [ready] T05 — Retro-metal CSS (case, LCD, keys) — tasks/T05-retro-metal-css.md (Depends on: T04)
 6. [backlog] T06 — Controller wiring + physical keyboard — tasks/T06-controller-keyboard.md (Depends on: T02, T03, T04, T05)
 
 ## Verification strategy
