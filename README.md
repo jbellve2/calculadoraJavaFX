@@ -193,4 +193,4 @@ contingut en català és el text que veu l'usuari a la interfície i aquest `REA
 
 Aquest entorn plantilla es distribueix sota la llicència **MIT** (vegeu `LICENSE`):
 podeu usar-lo, copiar-lo i modificar-lo lliurement, indicant la titularitat del copyright
-(Josep Vicent Bellver Castelló, 2027).
+(Josep Vicent Bellver i Castelló, 2026).
