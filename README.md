@@ -42,8 +42,9 @@ L'entorn està pensat per treballar **primer a Linux** (Ubuntu/Debian, GNOME) i 
   SO on s'executa (a Linux, els artefactes `…:linux`), així que cap projecte no hauria de
   necessitar `--add-opens`/`--add-exports` ni rutes de JDK concretes.
 - La tipografia de la interfície és `System`: a Linux resol la lletra per defecte del sistema
-  (normalment *DejaVu Sans* o *Cantarell*), que és la raó per la qual les mides de text es
-  donen en px i els espais en mides d'8/12/16 px, perquè quedin bé també en pantalles 16:10.
+  (normalment *DejaVu Sans* o *Cantarell*), que és més ampla que la de Windows. Per això les
+  amplades es donen en px i les columnes de taula es deixen créixer (`PREF_CONTENT` o
+  `CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN`) en lloc de fixar-les amb un `prefWidth` just.
 
 ## Com utilitzar la plantilla en un projecte nou
 
