@@ -42,18 +42,18 @@
                   <!-- Micro-indicators: M, memory sign, Euro and RATE SET. -->
                   <HBox alignment="TOP_RIGHT" spacing="8.0" styleClass="lcd-indicators" VBox.vgrow="NEVER">
                      <children>
-                        <Label fx:id="LBLMemory" text="M" />
-                        <Label fx:id="LBLSign" text="-" />
-                        <Label fx:id="LBLEuro" text="Euro" />
-                        <Label fx:id="LBLRate" text="Rate" />
+                        <Label fx:id="LBLMemory" styleClass="lcd-indicator" text="M" />
+                        <Label fx:id="LBLSign" styleClass="lcd-indicator" text="-" />
+                        <Label fx:id="LBLEuro" styleClass="lcd-indicator" text="Euro" />
+                        <Label fx:id="LBLRate" styleClass="lcd-indicator" text="Rate" />
                      </children>
                   </HBox>
                   <!-- 8-digit display and the right-aligned active-operator marker. -->
                   <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="lcd-main" VBox.vgrow="ALWAYS">
                      <children>
-                        <Label fx:id="LCDisplay" text="0" HBox.hgrow="ALWAYS" />
+                        <Label fx:id="LCDisplay" styleClass="lcd-digit" text="0" HBox.hgrow="ALWAYS" />
                         <Separator orientation="VERTICAL" />
-                        <Label fx:id="LBOperator" text="" />
+                        <Label fx:id="LBOperator" styleClass="lcd-operator" text="" />
                      </children>
                   </HBox>
                </children>
@@ -67,11 +67,11 @@
             <!-- Narrow function row, outside the body grid, as on the real device. -->
             <HBox fx:id="HBTopRow" alignment="CENTER" spacing="6.0" styleClass="top-row" VBox.vgrow="NEVER">
                <children>
-                  <Button fx:id="BTOFF" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onTopFunctionKey" text="OFF" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="BTSign" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onSignKey" text="+/-" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="BTRateSet" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onPercentKey" text="RATE SET" textAlignment="CENTER" wrapText="true" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="BTLokal" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onLocalKey" text="Local" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="BTEuro" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onEuroKey" text="Euro" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="BTOFF" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onTopFunctionKey" styleClass="key-function" text="OFF" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="BTSign" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onSignKey" styleClass="key-function" text="+/-" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="BTRateSet" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onPercentKey" styleClass="key-function" text="RATE SET" textAlignment="CENTER" wrapText="true" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="BTLokal" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onLocalKey" styleClass="key-function" text="Local" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="BTEuro" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onEuroKey" styleClass="key-function" text="Euro" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
                </children>
             </HBox>
             <!-- Body grid: 5 columns x 5 rows (memory and edit keys, digits, operators).
@@ -107,44 +107,44 @@
               -->
               <children>
                   <!-- Memory and edit keys (row 0), from left to right. -->
-                  <Button fx:id="BTMC" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryClearKey" text="MC" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                  <Button fx:id="BTMR" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryRecallKey" text="MR" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                  <Button fx:id="BTMemoryMinus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryMinusKey" text="M-" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="0" />
-                  <Button fx:id="BTMemoryPlus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryPlusKey" text="M+" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="0" />
-                  <Button fx:id="BTBack" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onBackspaceKey" text="▶" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="0" />
+                  <Button fx:id="BTMC" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryClearKey" styleClass="key-function" text="MC" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                  <Button fx:id="BTMR" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryRecallKey" styleClass="key-function" text="MR" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                  <Button fx:id="BTMemoryMinus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryMinusKey" styleClass="key-function" text="M-" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                  <Button fx:id="BTMemoryPlus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onMemoryPlusKey" styleClass="key-function" text="M+" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="0" />
+                  <Button fx:id="BTBack" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onBackspaceKey" styleClass="key-function" text="▶" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="0" />
                   <!-- Clear keys and the 7 8 9 digits (row 1). -->
                   <Button fx:id="BTC" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onClearEntryKey" styleClass="key-clear" text="C" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="1" />
                   <Button fx:id="BTAC" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onClearAllKey" styleClass="key-clear" text="AC" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                  <Button fx:id="BTSeven" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="7" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-                  <Button fx:id="BTEight" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="8" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="1" />
-                  <Button fx:id="BTNine" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="9" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="1" />
+                  <Button fx:id="BTSeven" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="7" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                  <Button fx:id="BTEight" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="8" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                  <Button fx:id="BTNine" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="9" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="1" />
                   <!-- Row 2: the 4 5 6 digits, then the division key of that row. -->
-                  <Button fx:id="BTFour" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="4" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="2" />
-                  <Button fx:id="BTFive" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="5" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="2" />
-                  <Button fx:id="BTSix" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="6" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="2" />
-                  <Button fx:id="BTDivide" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" text="÷" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <Button fx:id="BTFour" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="4" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                  <Button fx:id="BTFive" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="5" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                  <Button fx:id="BTSix" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="6" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="2" />
+                  <Button fx:id="BTDivide" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" styleClass="key-operator" text="÷" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                   <!-- Row 3: the multiply and minus keys (columns 0 and 1), then the
                        1 2 3 digits (columns 2 to 4), as on the real MS-80VER II, where
                        the operators sit to the left of the digits. The "+" key is one
                        button, twice as tall as the others: it starts in column 4 / row 3
                        and spans down into row 4 (GridPane.rowSpan="2"), so its upper half
                        sits beside the "3" key and its lower half beside the "." key. -->
-                  <Button fx:id="BTMultiply" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" text="×" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                  <Button fx:id="BTMinus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" text="-" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                  <Button fx:id="BTOne" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="1" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="3" />
-                  <Button fx:id="BTTwo" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="2" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="3" />
-                  <Button fx:id="BTThree" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="3" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="3" />
-                  <Button fx:id="BTPlus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" text="+" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="3" GridPane.rowSpan="2" />
+                  <Button fx:id="BTMultiply" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" styleClass="key-operator" text="×" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                  <Button fx:id="BTMinus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" styleClass="key-operator" text="-" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                  <Button fx:id="BTOne" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="1" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                  <Button fx:id="BTTwo" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="2" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="3" />
+                  <Button fx:id="BTThree" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="3" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="3" />
+                  <Button fx:id="BTPlus" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onOperatorKey" styleClass="key-operator" text="+" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="3" GridPane.rowSpan="2" />
                   <!-- Row 4: the equals key (column 0), then the 0, 00 and . keys
                        (columns 1 to 3), declared left to right, as on the real device
                        where = sits beside the 0 key; the fifth cell (column 4) is the
                        lower half of the "+" key. The "=" key is declared right after
                        the "+" key so that Tab reaches it right after the - and +
                        keys. -->
-                  <Button fx:id="BTEquals" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onEqualsKey" text="=" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="4" />
-                  <Button fx:id="BTZero" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" text="0" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-                  <Button fx:id="BTDubleZero" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDubleZeroKey" text="00" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="4" />
-                  <Button fx:id="BTDot" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDotKey" text="." textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="4" />
+                  <Button fx:id="BTEquals" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onEqualsKey" styleClass="key-operator" text="=" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                  <Button fx:id="BTZero" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDigitKey" styleClass="key-digit" text="0" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <Button fx:id="BTDubleZero" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDubleZeroKey" styleClass="key-digit" text="00" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+                  <Button fx:id="BTDot" alignment="CENTER" contentDisplay="CENTER" maxWidth="1.7976931348623157E308" onAction="#onDotKey" styleClass="key-digit" text="." textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="4" />
               </children>
             </GridPane>
          </children>

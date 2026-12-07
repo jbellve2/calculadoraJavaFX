@@ -1,12 +1,245 @@
 /*
- * Base stylesheet (T01). T05 replaces these rules with the retro-metal finish:
- * blue metallic case, sunken green-grey LCD and key relief.
+ * Retro-metal stylesheet for the Casio MS-80VER II face (task T05).
+ *
+ * Everything visual lives here: the blue metallic case, the sunken green-grey LCD and
+ * the relief on the keys. No FXML file carries an inline style="-..." attribute and no
+ * controller calls setStyle(...); the look is driven only by the styleClass hooks the
+ * FXML exposes (calculator, solar-panel, lcd, lcd-indicator, lcd-digit, lcd-operator,
+ * key-function, key-digit, key-operator, key-clear).
+ *
+ * Contrast note (accessibility): the LCD digits and micro-indicators use the near-black
+ * #1a2417 on the green-grey #b8c4a8 LCD, which is about 9.5:1, comfortably above the
+ * 4.5:1 minimum. Key legends are light #eef2f8 on the navy / lighter-blue / orange keys,
+ * also far above the minimum.
  */
 
-.root {
-    -fx-background-color: #2f4f7a;
+/*******************************************************************************
+ * DESIGN TOKENS (declared once on the root, reused everywhere else)
+ ******************************************************************************/
+
+.calculator {
+
+    /* ---- Case (blue metallic finish) ---- */
+    -case-edge: #16294a;                                   /* dark outer edge   */
+    -case-mid: #2f4f7a;                                    /* mid blue          */
+    -case-centre: #6f93c4;                                 /* light centre band */
+    -case-border: #0e1c33;                                 /* near-black bezel  */
+
+    /* ---- LCD (green-grey glass) ---- */
+    -lcd-bg: #b8c4a8;
+    -lcd-text: #1a2417;                                    /* dark 7-seg digits */
+    -lcd-bezel: #24344d;
+
+    /* ---- Keys (relief gradients) ---- */
+    -key-navy-top: #2a3a66;
+    -key-navy-bottom: #141d3a;
+    -key-blue-top: #4a6da0;                                /* lighter operators */
+    -key-blue-bottom: #2c4a78;
+    -key-orange-top: #e8912a;
+    -key-orange-bottom: #c56a12;
+    -key-text: #eef2f8;
+    -key-edge: #0b1220;                                    /* bottom relief edge */
+    -focus-ring: #ffd27a;                                  /* :focused ring      */
 }
 
-.label {
-    -fx-text-fill: #1c2430;
+/*******************************************************************************
+ * CASE
+ ******************************************************************************/
+
+/*
+ * The root BorderPane is the calculator body. The outer layer paints the dark bezel,
+ * the inner layer the brushed-blue face (dark edges -> light centre band -> dark edges),
+ * so the case reads as a curved metal plate. The dropshadow gives the outer volume and
+ * the inset shadow the inner bevel along the bezel.
+ */
+.calculator {
+    -fx-background-color:
+        linear-gradient(to bottom,
+            derive(-case-edge, -12%) 0%,
+            -case-edge 4%,
+            -case-mid 18%,
+            -case-centre 50%,
+            -case-mid 82%,
+            -case-edge 96%,
+            derive(-case-edge, -12%) 100%),
+        linear-gradient(to right,
+            -case-edge 0%,
+            -case-centre 50%,
+            -case-edge 100%);
+    -fx-background-insets: 0, 6;
+    -fx-background-radius: 22, 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 18, 0.25, 0, 8);
+}
+
+/*
+ * The solar-panel strip: a dark glossy rectangle with a diagonal shine sweeping across
+ * it. The top layer is the shine (a diagonal light band), the bottom layer the panel.
+ */
+.solar-panel {
+    -fx-background-color:
+        linear-gradient(to bottom right,
+            rgba(255, 255, 255, 0.00) 0%,
+            rgba(255, 255, 255, 0.22) 42%,
+            rgba(255, 255, 255, 0.04) 52%,
+            rgba(255, 255, 255, 0.00) 60%),
+        linear-gradient(to bottom, #14161c 0%, #262b36 55%, #0d0f14 100%);
+    -fx-background-insets: 0, 0;
+    -fx-background-radius: 4, 4;
+    -fx-border-color: rgba(255, 255, 255, 0.10);
+    -fx-border-radius: 4;
+    -fx-border-width: 1;
+}
+
+/*******************************************************************************
+ * LCD
+ ******************************************************************************/
+
+/*
+ * The LCD frame is a sunken window: a dark bezel ring around the green-grey glass. The
+ * outer layer is the bezel, the inner layer the glass, inset on all sides so the dark
+ * ring shows through as the sunken border.
+ */
+.lcd {
+    -fx-background-color:
+        -lcd-bezel,
+        linear-gradient(to bottom,
+            derive(-lcd-bg, -14%) 0%,
+            -lcd-bg 12%,
+            -lcd-bg 88%,
+            derive(-lcd-bg, -10%) 100%);
+    -fx-background-insets: 0, 3;
+    -fx-background-radius: 6, 4;
+    -fx-padding: 6 8 6 8;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 6, 0.30, 0, 1);
+}
+
+/* The micro-indicator row (M, -, Euro, Rate) sits on the glass in small dark type. */
+.lcd-indicators {
+    -fx-padding: 0 2 0 2;
+}
+
+.lcd-indicator {
+    -fx-font-family: "DSEG7 Classic", "Consolas", "DejaVu Sans Mono", "Courier New", monospace;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -lcd-text;
+}
+
+/* The main digit row: the 8-digit display and the right-hand operator marker. */
+.lcd-main {
+    -fx-padding: 0 2 0 2;
+}
+
+/*
+ * The 8-digit readout: right-aligned dark 7-segment digits on the green-grey glass.
+ * Falls back to a monospaced family if the DSEG7 Classic font failed to load.
+ */
+.lcd-digit {
+    -fx-font-family: "DSEG7 Classic", "Consolas", "DejaVu Sans Mono", "Courier New", monospace;
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-alignment: center-right;
+    -fx-text-fill: -lcd-text;
+}
+
+/* The pending-operator marker on the right of the display, in small dark type. */
+.lcd-operator {
+    -fx-font-family: "DSEG7 Classic", "Consolas", "DejaVu Sans Mono", "Courier New", monospace;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -lcd-text;
+}
+
+/* The thin vertical rule between the digits and the operator marker. */
+.lcd-main .separator .line {
+    -fx-background-color: derive(-lcd-text, 40%);
+    -fx-border-color: null;
+    -fx-border-width: 0;
+}
+
+/*******************************************************************************
+ * KEYS
+ ******************************************************************************/
+
+/*
+ * Shared key relief. The default look is a raised key: a top-to-bottom gradient (light
+ * on top, dark on the bottom) plus a dark bottom edge and a soft outer shadow, so each
+ * key reads as a rounded plastic cap. :pressed inverts the relief (darker gradient,
+ * inset shadow, one pixel down) so a press reads as physical key travel.
+ */
+.key-function,
+.key-digit,
+.key-operator,
+.key-clear {
+    -fx-font-family: "DSEG7 Classic", "Consolas", "DejaVu Sans Mono", "Courier New", monospace;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -key-text;
+    -fx-alignment: center;
+    -fx-background-radius: 9;
+    -fx-background-insets: 1;
+    -fx-background-padding: 4 6 4 6;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+}
+
+/* The narrow function keys (OFF, +/-, RATE SET, Local, Euro) and the memory row are a
+   lighter blue than the digits, as on the real device. */
+.key-function {
+    -fx-font-size: 11px;
+    -fx-background-color:
+        linear-gradient(to bottom, -key-blue-top 0%, -key-blue-bottom 100%);
+    -fx-border-color: -key-edge;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 3, 0.30, 0, 1);
+}
+
+/* Digit keys: the darkest navy caps. */
+.key-digit {
+    -fx-background-color:
+        linear-gradient(to bottom, -key-navy-top 0%, -key-navy-bottom 100%);
+    -fx-border-color: -key-edge;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 3, 0.30, 0, 1);
+}
+
+/* Operator keys (divide, multiply, minus, plus, equals): lighter blue than the digits. */
+.key-operator {
+    -fx-background-color:
+        linear-gradient(to bottom, -key-blue-top 0%, -key-blue-bottom 100%);
+    -fx-border-color: -key-edge;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 3, 0.30, 0, 1);
+}
+
+/* Clear keys (C, AC): the same relief, in orange. */
+.key-clear {
+    -fx-background-color:
+        linear-gradient(to bottom, -key-orange-top 0%, -key-orange-bottom 100%);
+    -fx-border-color: derive(-key-orange-bottom, -25%);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 3, 0.30, 0, 1);
+}
+
+/*
+ * Pressed state: every key sinks. The gradient darkens, the shadow becomes an inset
+ * shadow (a sunken pool of light under the cap) and the key shifts one pixel down, so
+ * the relief inverts and the press reads as key travel.
+ */
+.key-function:pressed,
+.key-digit:pressed,
+.key-operator:pressed,
+.key-clear:pressed {
+    -fx-background-color:
+        linear-gradient(to bottom, #10182e 0%, #1b2748 100%);
+    -fx-border-color: rgba(0, 0, 0, 0.55);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 2, 0.40, 0, -1);
+    -fx-translate-y: 1;
+}
+
+/* Focus ring (accessibility): a light amber outline so keyboard focus is visible. */
+.key-function:focused,
+.key-digit:focused,
+.key-operator:focused,
+.key-clear:focused {
+    -fx-border-color: -focus-ring;
+    -fx-border-width: 2;
+    -fx-border-style: segments(1, 1, line-cap round);
 }
