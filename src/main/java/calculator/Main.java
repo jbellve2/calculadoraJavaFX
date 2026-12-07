@@ -28,6 +28,10 @@ public class Main extends Application {
         FXMLLoader loader = new FXMLLoader(Main.class.getResource("/fxml/calculator.fxml"));
         Parent root = loader.load();
         Scene scene = new Scene(root, 420, 640);
+        // The root pane collects the physical key presses (see calculator.fxml): a Scene
+        // only delivers a key event while it has a focus owner, so the root takes the
+        // focus before the window opens and every key typed reaches the controller.
+        root.requestFocus();
         scene.getStylesheets().add(Main.class.getResource("/styles/calculator.css").toExternalForm());
         stage.setTitle("Calculadora Casio MS-80VER II");
         stage.setResizable(false);

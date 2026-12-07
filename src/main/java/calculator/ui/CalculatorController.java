@@ -1,8 +1,13 @@
 package calculator.ui;
 
+import calculator.domain.CalcResult;
+import calculator.domain.CalculatorEngine;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -11,14 +16,36 @@ import javafx.scene.layout.VBox;
 
 /**
  * The only controller of the app: a thin bridge between the FXML view and the
- * calculator.domain classes (it holds no arithmetic and no display state).
+ * calculator.domain classes. It holds no arithmetic, no number formatting and no display
+ * state: every key (mouse click or physical key) calls one intent on CalculatorEngine and
+ * repaints the LCD from the CalcResult that intent returns.
  *
- * Task T04 only lays out the calculator face, so every key handler below is an empty
- * placeholder: task T06 replaces each one with the call that delegates to
- * CalculatorEngine / MemoryRegister / CurrencyConverter and repaints the LCD from the
- * returned CalcResult. The handlers are named here because FXMLLoader resolves every
- * onAction="#name" attribute of the FXML document while it is being loaded and throws a
- * LoadException when the referenced method does not exist.
+ * KEYMAP (the two input paths must stay identical: the physical key is read in
+ * onPhysicalKey, the virtual one in the onAction handler of the button):
+ *
+ *   physical key                          virtual key            engine intent
+ *   0-9 and the numpad digits             the digit keys         engine.digit(that digit)
+ *   ADD, MULTIPLY, DIVIDE, SUBTRACT       + - x /                engine.operator(that char)
+ *   the printable + - * /                 + - x /                the same intent as the key
+ *   ENTER and EQUALS                      the = key              engine.equals()
+ *   DECIMAL, COMMA, PERIOD                the . key              engine.dot()
+ *   BACK_SPACE                            the ▶ key              engine.back()
+ *   ESCAPE                                the AC key             engine.clearAll()
+ *   C                                     the C key              engine.clearEntry()
+ *   N (negate)                            the +/- key            engine.sign()
+ *   R (rate)                              the RATE SET key       engine.rateSet()
+ *   L (local)                             the Local key          engine.convertToLocal()
+ *   E (euro)                              the Euro key           engine.convertToEuro()
+ *   M (memory recall)                     the MR key             engine.memoryRecall()
+ *   U (memory add)                        the M+ key             engine.memoryAdd()
+ *   W (memory subtract)                   the M- key             engine.memorySubtract()
+ *   X (memory clear)                      the MC key             engine.memoryClear()
+ *   every other key                       -                      no intent: repaint only
+ *
+ * The letters are the shortcuts of the real Casio keyboard layout, where the memory and
+ * conversion keys have no twin on the physical keyboard; the 00 key has no physical twin
+ * either, so it stays a mouse-only key. The OFF key is a power switch on the device, so it
+ * keeps no intent at all and its handler only repaints.
  *
  * Focus traversal (acceptance criterion 6 of T04) is not declared here either: JavaFX 21
  * has no per-node traversal order property, so the Tab chain follows the order the nodes
@@ -199,149 +226,301 @@ public class CalculatorController {
 
     //<editor-fold desc="GLOBAL VARIABLES">
 
-    // No shared state yet: the CalculatorEngine, MemoryRegister and CurrencyConverter
-    // instances and the key map are added by task T06, together with the keyboard hook.
+    /**
+     * The whole model of the calculator: CalculatorEngine owns its MemoryRegister and its
+     * CurrencyConverter, so the controller only ever talks to the engine.
+     */
+    private final CalculatorEngine engine = new CalculatorEngine();
 
     //</editor-fold>
 
     //<editor-fold desc="METHODS">
 
     /**
-     * Placeholder for the OFF key (task T06).
+     * The OFF key: a power switch on the real device and not a calculator intent, so it
+     * leaves the display as it is. It keeps a handler because the FXML wires it here.
      */
     @FXML
     private void onTopFunctionKey() {
-        // Task T06: switch the calculator on again after AC.
+        repaint(engine.snapshot());
     }
 
-    /**
-     * Placeholder for the sign change key +/- (task T06).
-     */
+    /** +/-: toggles the sign of the value shown. */
     @FXML
     private void onSignKey() {
-        // Task T06: toggle the sign of the current entry.
+        repaint(engine.sign());
     }
 
-    /**
-     * Placeholder for the RATE SET key, which doubles as the percent key (task T06).
-     */
+    /** RATE SET: opens or closes the rate editor (the key has no percent twin). */
     @FXML
     private void onPercentKey() {
-        // Task T06: percent in normal mode, rate editing in RATE SET mode.
+        repaint(engine.rateSet());
     }
 
-    /**
-     * Placeholder for the LOCAL currency key (task T06).
-     */
+    /** Local: converts the value shown back into the local currency. */
     @FXML
     private void onLocalKey() {
-        // Task T06: convert the displayed value back to the local currency.
+        repaint(engine.convertToLocal());
     }
 
-    /**
-     * Placeholder for the EURO currency key (task T06).
-     */
+    /** Euro: converts the value shown into euros with the active rate. */
     @FXML
     private void onEuroKey() {
-        // Task T06: convert the displayed value with the active rate.
+        repaint(engine.convertToEuro());
     }
 
-    /**
-     * Placeholder for the MC key (task T06).
-     */
+    /** MC: empties the memory register (the only key that does). */
     @FXML
     private void onMemoryClearKey() {
-        // Task T06: clear the memory register.
+        repaint(engine.memoryClear());
     }
 
-    /**
-     * Placeholder for the MR key (task T06).
-     */
+    /** MR: recalls the memory register into the display. */
     @FXML
     private void onMemoryRecallKey() {
-        // Task T06: recall the memory register into the display.
+        repaint(engine.memoryRecall());
     }
 
-    /**
-     * Placeholder for the M- key (task T06).
-     */
+    /** M-: subtracts the value shown from the memory register. */
     @FXML
     private void onMemoryMinusKey() {
-        // Task T06: subtract the displayed value from the memory register.
+        repaint(engine.memorySubtract());
     }
 
-    /**
-     * Placeholder for the M+ key (task T06).
-     */
+    /** M+: adds the value shown to the memory register. */
     @FXML
     private void onMemoryPlusKey() {
-        // Task T06: add the displayed value to the memory register.
+        repaint(engine.memoryAdd());
     }
 
-    /**
-     * Placeholder for the backspace key (task T06).
-     */
+    /** ▶: deletes the last digit of the current entry. */
     @FXML
     private void onBackspaceKey() {
-        // Task T06: delete the last digit of the current entry.
+        repaint(engine.back());
     }
 
-    /**
-     * Placeholder for the C key (task T06).
-     */
+    /** C: clears the current entry, the pending chain stays. */
     @FXML
     private void onClearEntryKey() {
-        // Task T06: clear the current entry only.
+        repaint(engine.clearEntry());
     }
 
-    /**
-     * Placeholder for the AC key (task T06).
-     */
+    /** AC: resets the calculator, never the memory register. */
     @FXML
     private void onClearAllKey() {
-        // Task T06: reset the calculator, but never the memory register.
+        repaint(engine.clearAll());
     }
 
-    /**
-     * Placeholder for every digit key (task T06 reads the pressed button to know which
-     * digit was pressed).
-     */
+    /** Every digit key: the legend of the button is the digit typed. */
     @FXML
-    private void onDigitKey() {
-        // Task T06: append the pressed digit to the entry buffer.
+    private void onDigitKey(ActionEvent event) {
+        repaint(engine.digit(pressedBy(event).getText().charAt(0)));
     }
 
-    /**
-     * Placeholder for the equals key (task T06).
-     */
+    /** The equals key: evaluates the pending chain or repeats the last operation. */
     @FXML
     private void onEqualsKey() {
-        // Task T06: evaluate the pending operator, or repeat the last one.
+        repaint(engine.equals());
     }
 
-    /**
-     * Placeholder for the four operator keys, the percent key and the RATE SET key
-     * (task T06).
-     */
+    /** The four operator keys: the legend of the button says which one was pressed. */
     @FXML
-    private void onOperatorKey() {
-        // Task T06: start the pending operator (or replace the previous one).
+    private void onOperatorKey(ActionEvent event) {
+        repaint(engine.operator(operatorIntent(pressedBy(event).getText())));
     }
 
-    /**
-     * Placeholder for the 00 key (task T06).
-     */
+    /** The 00 key: appends two zeros to the entry buffer. */
     @FXML
     private void onDubleZeroKey() {
-        // Task T06: append two zeros to the entry buffer.
+        repaint(engine.doubleZero());
+    }
+
+    /** The decimal point key. */
+    @FXML
+    private void onDotKey() {
+        repaint(engine.dot());
     }
 
     /**
-     * Placeholder for the decimal point key (task T06).
+     * The physical keyboard, wired to the onKeyPressed attribute of the root BorderPane:
+     * every key fires exactly the intent of its virtual twin, following the keymap table of
+     * the class documentation. Wiring it in the FXML keeps the handler a named method (no
+     * lambda) and keeps the document openable in SceneBuilder.
      */
     @FXML
-    private void onDotKey() {
-        // Task T06: insert the decimal point once per entry.
+    private void onPhysicalKey(KeyEvent event) {
+        repaint(applyPhysicalKey(event));
+    }
+
+    /**
+     * Prepares the screen before it is shown: the root pane becomes focus traversable and
+     * asks for the focus, so the very first key typed already reaches onPhysicalKey (the
+     * root is not in a Scene yet while this runs, which is why Main.java repeats the
+     * request once the Scene exists), and the LCD is painted from the clean state of the
+     * engine.
+     */
+    @FXML
+    private void initialize() {
+        BNPrincipal.setFocusTraversable(true);
+        BNPrincipal.requestFocus();
+        repaint(engine.snapshot());
+    }
+
+    /**
+     * Paints one engine snapshot on the screen: the eight digits, the operator marker and
+     * the four micro-indicators. Nothing here decides what a key means or how a number is
+     * written; that is the job of calculator.domain.
+     */
+    private void repaint(CalcResult result) {
+        LCDisplay.setText(result.getDisplayText());
+        LBOperator.setText(operatorMarker(result.getOperator()));
+        paintIndicator(LBLMemory, result.isMemoryActive());
+        paintIndicator(LBLSign, result.isMemoryNegative());
+        paintIndicator(LBLEuro, result.isEuroMode());
+        paintIndicator(LBLRate, result.isRateSet());
+    }
+
+    /**
+     * Runs the engine intent behind one physical key, mirroring the virtual key it copies:
+     * the keymap table at the top of this class lists both columns. A key without a twin on
+     * the calculator face changes nothing, so its snapshot comes back untouched.
+     */
+    private CalcResult applyPhysicalKey(KeyEvent event) {
+        KeyCode code = event.getCode();
+        char typed = typedChar(event);
+        // The digits type themselves, on the main row and on the numpad alike.
+        if (typed >= '0' && typed <= '9') {
+            return engine.digit(typed);
+        }
+        switch (code) {
+            case NUMPAD0:
+                return engine.digit('0');
+            case NUMPAD1:
+                return engine.digit('1');
+            case NUMPAD2:
+                return engine.digit('2');
+            case NUMPAD3:
+                return engine.digit('3');
+            case NUMPAD4:
+                return engine.digit('4');
+            case NUMPAD5:
+                return engine.digit('5');
+            case NUMPAD6:
+                return engine.digit('6');
+            case NUMPAD7:
+                return engine.digit('7');
+            case NUMPAD8:
+                return engine.digit('8');
+            case NUMPAD9:
+                return engine.digit('9');
+            case ADD:
+                return engine.operator('+');
+            case MULTIPLY:
+                return engine.operator('*');
+            case DIVIDE:
+                return engine.operator('/');
+            case SUBTRACT:
+                return engine.operator('-');
+            case ENTER:
+            case EQUALS:
+                return engine.equals();
+            case DECIMAL:
+            case COMMA:
+            case PERIOD:
+                return engine.dot();
+            case BACK_SPACE:
+                return engine.back();
+            case ESCAPE:
+                return engine.clearAll();
+            case C:
+                return engine.clearEntry();
+            case N:
+                return engine.sign();
+            case R:
+                return engine.rateSet();
+            case L:
+                return engine.convertToLocal();
+            case E:
+                return engine.convertToEuro();
+            case M:
+                return engine.memoryRecall();
+            case U:
+                return engine.memoryAdd();
+            case W:
+                return engine.memorySubtract();
+            case X:
+                return engine.memoryClear();
+            default:
+                break;
+        }
+        if (typed == '+' || typed == '-' || typed == '*' || typed == '/') {
+            return engine.operator(typed);
+        }
+        // A layout that reaches "=" or an operator with another physical key (a Spanish
+        // keyboard, for instance) still lands on the right intent through the text typed.
+        if (typed == '=') {
+            return engine.equals();
+        }
+        return engine.snapshot();
+    }
+
+    /**
+     * Maps a key legend onto the operator character the engine works with: the face prints
+     * the multiplication sign and the division sign, the engine wants '*' and '/'.
+     */
+    private char operatorIntent(String legend) {
+        if (legend == null || legend.isEmpty()) {
+            return '\0';
+        }
+        char first = legend.charAt(0);
+        if (first == '\u00d7' || first == 'x' || first == 'X') {
+            return '*';
+        }
+        if (first == '\u00f7') {
+            return '/';
+        }
+        if (first == '+' || first == '-' || first == '*' || first == '/') {
+            return first;
+        }
+        return '\0';
+    }
+
+    /** The character a key event typed, or '\0' when the key is not a printable one. */
+    private char typedChar(KeyEvent event) {
+        String text = event.getText();
+        if (text == null || text.isEmpty()) {
+            return '\0';
+        }
+        return text.charAt(0);
+    }
+
+    /**
+     * The marker shown while an operator is pending: the face prints the multiplication
+     * sign and the division sign, so the engine characters '*' and '/' are mapped back onto
+     * them. No pending operator leaves the marker empty.
+     */
+    private String operatorMarker(char operator) {
+        if (operator == '*') {
+            return "\u00d7";
+        }
+        if (operator == '/') {
+            return "\u00f7";
+        }
+        if (operator == '+' || operator == '-') {
+            return String.valueOf(operator);
+        }
+        return "";
+    }
+
+    /** Shows an indicator only while its flag is on, so it takes no space when off. */
+    private void paintIndicator(Label indicator, boolean on) {
+        indicator.setVisible(on);
+        indicator.setManaged(on);
+    }
+
+    /** The button that fired an action event. */
+    private Button pressedBy(ActionEvent event) {
+        return (Button) event.getSource();
     }
 
     //</editor-fold>

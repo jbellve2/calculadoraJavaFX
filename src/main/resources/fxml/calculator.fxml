@@ -26,9 +26,15 @@
   row, then the body rows one after another (4 5 6 and the ÷ key, then the × - keys
   before the 1 2 3 digits and + after 3, then = 0 00 .), which reaches = right after the
   - and + keys and keeps it beside 0 in the last row, as on the real device.
+
+   Physical keyboard (task T06): the root BorderPane declares onKeyPressed="#onPhysicalKey".
+   JavaFX delivers a key event to the focused node and lets it bubble up to its ancestors,
+   so the root collects every key typed anywhere on the face, and the controller maps it
+   onto the same engine intent as its virtual twin (the keymap table is at the top of
+   CalculatorController.java).
 -->
 
-<BorderPane fx:id="BNPrincipal" prefHeight="640.0" prefWidth="420.0" styleClass="calculator" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="calculator.ui.CalculatorController">
+<BorderPane fx:id="BNPrincipal" onKeyPressed="#onPhysicalKey" prefHeight="640.0" prefWidth="420.0" styleClass="calculator" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="calculator.ui.CalculatorController">
    <padding>
       <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
    </padding>
@@ -51,7 +57,7 @@
                   <!-- 8-digit display and the right-aligned active-operator marker. -->
                   <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="lcd-main" VBox.vgrow="ALWAYS">
                      <children>
-                        <Label fx:id="LCDisplay" styleClass="lcd-digit" text="0" HBox.hgrow="ALWAYS" />
+                        <Label fx:id="LCDisplay" alignment="CENTER_RIGHT" prefHeight="17.0" prefWidth="392.0" styleClass="lcd-digit" text="0" textAlignment="RIGHT" HBox.hgrow="ALWAYS" />
                         <Separator orientation="VERTICAL" />
                         <Label fx:id="LBOperator" styleClass="lcd-operator" text="" />
                      </children>
